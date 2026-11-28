@@ -1,29 +1,19 @@
 const fs = require('fs');
 const path = require('path');
-const { Telegraf } = require('telegraf');
 
-//Define 'log file' location
 const errorDir = path.join(__dirname, '../../logs');
 
-// Make sure folder is available
 if (!fs.existsSync(errorDir)) {
     fs.mkdirSync(errorDir, { recursive: true });
 }
 
-/**
- * Helper to get 'error date' for log filename
- * e.g : 2024-05-20_14-30-05
- */
 const getFileTimestamp = () => {
     const now = new Date();
-    const date = now.toISOString().split('T')[0]; // YYYY-MM-DD
-    const time = now.toTimeString().split(' ')[0].replace(/:/g, '-'); // HH-mm-ss
+    const date = now.toISOString().split('T')[0];
+    const time = now.toTimeString().split(' ')[0].replace(/:/g, '-');
     return `${date}_${time}`;
 };
 
-/**
- * LOGGER 1: For System Error (Startup / npm run / Crash Node.js)
- */
 const logSystemError = (error) => {
     const fileName = `systemError_${getFileTimestamp()}.txt`;
     const filePath = path.join(errorDir, fileName);
@@ -46,9 +36,6 @@ ${error.stack || 'No stack trace available'}
     console.error(`[LOGGER] 🚨 System Crash log saved : ${fileName}`);
 };
 
-/**
- * LOGGER 2: For User Error (Interaction / Command Error)
- */
 const logUserError = (error, ctx) => {
     const fileName = `userError_${getFileTimestamp()}.txt`;
     const filePath = path.join(errorDir, fileName);

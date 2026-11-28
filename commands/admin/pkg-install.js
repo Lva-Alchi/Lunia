@@ -1,6 +1,7 @@
 const { exec } = require('child_process');
 const util = require('util');
 const execPromise = util.promisify(exec);
+const t = require('../../src/utils/i18n.js');
 
 module.exports = {
     name: 'install',
@@ -30,17 +31,16 @@ module.exports = {
 
         const pkgString = packages.join(' ');
 
-        const msg = await ctx.reply(t(ctx.dbLang, 'loading') + `\n📥 *${pkgString}*`, { parse_mode: 'Markdown' });
+        await ctx.reply(t(ctx.dbLang, 'loading') + `\n📥 *${pkgString}*`, { parse_mode: 'Markdown' });
 
         try {
-            const { stdout, stderr } = await execPromise(`npm install ${pkgString}`);
-
+            const { stdout } = await execPromise(`npm install ${pkgString}`);
             const outputLog = stdout ? stdout.substring(0, 1000) : ' ';
             
-            ctx.reply(t(ctx.dbLang, 'success') + `\n\n*Package:* ${pkgString}\n\n*Log:*\n\`\`\`text\n${outputLog}\n\`\`\``, { parse_mode: 'Markdown' });
+            await ctx.reply(t(ctx.dbLang, 'success') + `\n\n*Package:* ${pkgString}\n\n*Log:*\n\`\`\`text\n${outputLog}\n\`\`\``, { parse_mode: 'Markdown' });
         } catch (error) {
             const errorLog = error.message.substring(0, 1000);
-            ctx.reply(t(ctx.dbLang, 'error') + `\n\n*Error:*\n\`\`\`text\n${errorLog}\n\`\`\``, { parse_mode: 'Markdown' });
+            await ctx.reply(t(ctx.dbLang, 'error') + `\n\n*Error:*\n\`\`\`text\n${errorLog}\n\`\`\``, { parse_mode: 'Markdown' });
         }
     }
 };

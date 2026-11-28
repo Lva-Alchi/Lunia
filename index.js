@@ -1,4 +1,5 @@
 //©ALCHI
+const { logSystemError, logUserError } = require('./src/utils/logger');
 process.on('uncaughtException', (err) => {
     logSystemError(err);
     process.exit(1); 
@@ -11,89 +12,101 @@ process.on('unhandledRejection', (reason) => {
 require('dotenv').config();
 const userService = require('./src/database/services/userService');
 const { connectDB } = require('./src/database/connection');
-const { Telegraf, Markup } = require('telegraf');
+const { Bot, InlineKeyboard } = require('grammy');
 const fs = require('fs');
 const path = require('path');
-const { logSystemError, logUserError } = require('./src/utils/logger');
 const setupDevTools = require('./src/utils/devtools');
 const t = require('./src/utils/i18n');
 const { getAvailableLanguage } = require('./src/lib/function');
 
-const token = process.env.TELEGRAM_BOT_TOKEN;
-const bot = new Telegraf(token);
+const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+if (!token) {
+    throw new Error("TELEGRAM_BOT_TOKEN tidak ditemukan! periksa file .env");
+}
+if (token.includes('>') || token.includes('<')) {
+    throw new Error("TELEGRAM_BOT_TOKEN masih menggunakan placeholder!");
+}
+
+const bot = new Bot(token);
+bot.commandsList = new Map();
 
 // 1. MIDDLEWARE
 // =======================================
 bot.use(async (ctx, next) => {
+    // Inject commandsList ke dalam setiap context (pengganti bot.context di Telegraf)
+    ctx.commandsList = bot.commandsList;
+
     if (!ctx.from) return next();
 
     const userId = ctx.from.id;
     const tks = ctx.message?.text || '';
     const callbackData = ctx.callbackQuery?.data || '';
     
-    //defined user language
+    // Deteksi bahasa bawaan Telegram user
     const available = getAvailableLanguage();
     const rawLang = ctx.from.language_code || 'en';
     let userLang = rawLang.substring(0, 2).toLowerCase();
     const isAvailable = available.some(lang => lang.code === userLang);
-    if (!isAvailable) { userLang = 'en' };
+    if (!isAvailable) {
+        userLang = 'en';
+    }
     
-    const userData = await userService.getUser(userId); //get data by userId
-    
-    //Block Banned user
+    const userData = await userService.getUser(userId);
+    const activeLang = userData?.language || userLang;
+
+    // Set default context language agar t(ctx.dbLang, ...) tidak pernah undefined
+    ctx.dbUser = userData;
+    ctx.dbLang = activeLang;
+
+    // Block Banned user
     if (userData && userData.isBanned) {
-        const pesanBanned = t(ctx.dbLang, 'banned');
+        const pesanBanned = t(activeLang, 'banned');
         
         if (ctx.message) return await ctx.reply(pesanBanned, { parse_mode: 'Markdown' });
-        if (ctx.callbackQuery) return await ctx.answerCbQuery(t(ctx.dbLang, 'is_banned'), { show_alert: true });
+        if (ctx.callbackQuery) return await ctx.answerCallbackQuery({ text: t(activeLang, 'is_banned'), show_alert: true });
         
         return;
     }
     
-    // WhiteList
+    // Whitelist untuk /start, /login, dan tombol login
     if (tks.startsWith('/start') || tks.startsWith('/login') || callbackData === 'btn_login') {
-        ctx.dbUser = await userService.getUser(userId);
         return next();
     }
 
+    // Tolak user yang belum terdaftar
     if (!userData) {
-        const pesanTolak = t(ctx.from.language_code, 'signFirst');
-        const tombolMulai = {
-            reply_markup: {
-                inline_keyboard: [[ { text: '🚀 Login / Sign-Up', callback_data: 'btn_login' } ]]
-            },
-            parse_mode: 'Markdown'
-        };
+        const pesanTolak = t(userLang, 'signFirst');
+        const tombolMulai = new InlineKeyboard().text('🚀 Login / Sign-Up', 'btn_login');
 
-        if (ctx.message) return await ctx.reply(pesanTolak, tombolMulai);
-        if (ctx.callbackQuery) return await ctx.answerCbQuery(t(ctx.from.language_code, 'signFirst'), { show_alert: true });
+        if (ctx.message) {
+            return await ctx.reply(pesanTolak, {
+                reply_markup: tombolMulai,
+                parse_mode: 'Markdown'
+            });
+        }
+        if (ctx.callbackQuery) {
+            return await ctx.answerCallbackQuery({ text: t(userLang, 'signFirst'), show_alert: true });
+        }
         return;
     }
 
-    // Caching
-    ctx.dbUser = userData;
-    ctx.dbLang = userData.language;
     return next();
 });
 
+// DevTools dipasang setelah middleware context agar ctx.dbUser & ctx.dbLang tersedia saat eval
+setupDevTools(bot);
+
 // 2. AUTO-LOAD COMMANDS
 // ======================================
-bot.commandsList = new Map(); 
-bot.context.commandsList = bot.commandsList;
-
 const commandsPath = path.join(__dirname, 'commands');
 
-// For 'Category Style' displayed to users
 const categoryStyles = {
     'general': '🌐 𝐆𝐄𝐍𝐄𝐑𝐀𝐋 🌐',
     'admin': '🛡 𝐀𝐃𝐌𝐈𝐍𝐒 ',
     'user': '👤 𝐔𝐒𝐄𝐑',
     'games': '🎮 𝐆𝐀𝐌𝐄𝐒'
-    //etc...
 };
 
-
-// Sub-Folder Reader (Recursive)
 function readAllCommandFiles(dir) {
     let files = [];
     
@@ -118,7 +131,6 @@ function readAllCommandFiles(dir) {
     return files;
 }
 
-// Command Folder scan
 console.log('\n--- 📂 STARTING COMMANDS SCAN ---');
 const commandFiles = readAllCommandFiles(commandsPath);
 
@@ -144,7 +156,8 @@ for (const filePath of commandFiles) {
                         await command.execute(ctx);
                     } catch (error) {
                         console.error(`Error while executing /${name}:`, error);
-                        await ctx.reply(t(ctx.from.language_code, 'InternalError'));
+                        logUserError(error, ctx);
+                        await ctx.reply(t(ctx.dbLang || 'en', 'InternalError'));
                     }
                 });
                 console.log(`✅ Loaded: /${name} (Category: ${command.category || '📦 Other'})`);
@@ -154,67 +167,72 @@ for (const filePath of commandFiles) {
         }
     } catch (err) {
         console.error(`❌ Failed to load: ${filePath}\nError:`, err.message);
-        logUserError(err, ctx);
-        ctx.reply(t(ctx.from.language_code, 'InternalError')).catch(() => {});
+        logSystemError(err);
     }
 }
 console.log('--------------------------------\n');
 
-// 3. BUTTON INTERACTION 
+// 3. BUTTON & TEXT INTERACTION 
 // ======================================
-bot.action('btn_login', async (ctx) => {
-    await ctx.answerCbQuery();
-    const startCommand = bot.commandsList.get('login');
-    if (startCommand) {
-        ctx.message = { text: '/login' }; 
-        await startCommand.execute(ctx);
+bot.callbackQuery('btn_login', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const loginCommand = bot.commandsList.get('login');
+    if (loginCommand) {
+        await loginCommand.execute(ctx);
     } else {
         await ctx.reply('Click this: /login');
     }
 });
 
 bot.hears('👤 Profile', async (ctx) => {
-    const profilCommand = bot.commandsList.get('profil');
+    const profilCommand = bot.commandsList.get('profile');
     if (profilCommand) await profilCommand.execute(ctx);
 });
 
 bot.hears('💳 Quota', async (ctx) => {
-    await ctx.reply(t(ctx.dbLang, 'remainingQuota', {quota: ctx.dbUser.limitQuota}), { parse_mode: 'Markdown' });
+    await ctx.reply(t(ctx.dbLang, 'remainingQuota', { quota: ctx.dbUser.limitQuota }), { parse_mode: 'Markdown' });
 });
 
 bot.hears('❌ Close', async (ctx) => {
-    await ctx.reply('🛑 Menu Closed', Markup.removeKeyboard());
+    await ctx.reply('🛑 Menu Closed', { reply_markup: { remove_keyboard: true } });
 });
 
-bot.action('action_lang_en', async (ctx) => {
-    await ctx.answerCbQuery(); 
+bot.callbackQuery('action_lang_en', async (ctx) => {
+    await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'en' });
     await ctx.editMessageText('✅ Language successfully changed to English!');
 });
 
-bot.action('action_lang_id', async (ctx) => {
-    await ctx.answerCbQuery(); 
+bot.callbackQuery('action_lang_id', async (ctx) => {
+    await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'id' });
     await ctx.editMessageText('✅ Bahasa berhasil diubah ke Indonesia!');
 });
 
-bot.action('action_tutup', async (ctx) => {
-    await ctx.answerCbQuery();
+bot.callbackQuery('action_tutup', async (ctx) => {
+    await ctx.answerCallbackQuery();
     await ctx.deleteMessage();
 });
 
-// 4. START THE BOT
+// 4. GLOBAL ERROR HANDLER & START THE BOT
 // ======================================
-setupDevTools(bot);
-connectDB();
-bot.catch((err, ctx) => {
-    console.error(`[TELEGRAF ERROR]`, err);
-    logUserError(err, ctx);
-    ctx.reply(t(ctx.from.language_code, 'InternalError')).catch(() => {});
-});
-bot.launch().then(() => {
-    console.log(`\n🤖 Running...`);
+bot.catch((err) => {
+    const ctx = err.ctx;
+    const error = err.error;
+    console.error(`[GRAMMY ERROR] Update ${ctx.update.update_id}:`, error);
+    logUserError(error, ctx);
+    ctx.reply(t(ctx.dbLang || 'en', 'InternalError')).catch(() => {});
 });
 
-process.once('SIGINT', () => bot.stop('SIGINT'));
-process.once('SIGTERM', () => bot.stop('SIGTERM'));
+(async () => {
+    await connectDB();
+    console.log(`\n🤖 Bot is running...`);
+    await bot.start();
+})().catch((err) => {
+    console.error(`[STARTUP ERROR]`, err);
+    logSystemError(err);
+    process.exit(1);
+});
+
+process.once('SIGINT', () => bot.stop());
+process.once('SIGTERM', () => bot.stop());

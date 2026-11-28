@@ -6,6 +6,6 @@ module.exports = {
     showInMenu: true,
     async execute(ctx) {
         const helpMessage = t(ctx.dbLang, 'helpMessage');
-        ctx.replyWithMarkdown(helpMessage);
+        await ctx.reply(helpMessage, { parse_mode: 'Markdown' });
     }
 };

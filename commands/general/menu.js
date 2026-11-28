@@ -1,4 +1,4 @@
-const { Markup } = require('telegraf');
+const { Keyboard } = require('grammy');
 const t = require('../../src/utils/i18n');
 const { fontStyle } = require('../../src/lib/function');
 
@@ -7,10 +7,10 @@ module.exports = {
     description: 'desc.menu',
     showInMenu: true,
     async execute(ctx) {
-      const unique = new Set(ctx.commandsList.values()); //avoid duplication
-      const categories = {};
-      
-      for (const cmd of unique) {
+        const unique = new Set(ctx.commandsList.values());
+        const categories = {};
+        
+        for (const cmd of unique) {
             if (cmd.showInMenu === false) continue;
             const categoryName = cmd.category || '📦 Others';
             if (!categories[categoryName]) {
@@ -24,24 +24,29 @@ module.exports = {
             categories[categoryName].push({ names: cmdNames, desc: cmdDesc });
         }
         
-      const raw = t(ctx.dbLang, 'listmenu');
-      const styled = fontStyle(raw, 'serifBold');
-      let menuText = `༺ ` + styled + ` ༻\n\n`;
+        const raw = t(ctx.dbLang, 'listmenu');
+        const styled = fontStyle(raw, 'serifBold');
+        let menuText = `༺ ` + styled + ` ༻\n\n`;
 
-      for (const [category, commands] of Object.entries(categories)) {
-          menuText += `┏━━─> ${category}\n`;
-          for (const cmd of commands) {
+        for (const [category, commands] of Object.entries(categories)) {
+            menuText += `┏━━─> ${category}\n`;
+            for (const cmd of commands) {
                 menuText += `┠> ${cmd.names} - ${cmd.desc}\n`;
             }
-          menuText += `\n`;
-        };
+            menuText += `\n`;
+        }
 
-      // Reply Keyboard (Bottom Menu)
-      /*const keyboard = Markup.keyboard([
-          ['👤 Profile', '💳 limit'], // row 1
-          ['❌ Close ']  //row 2
-        ]).resize(); // Auto resize to match the device*/
+        // Reply Keyboard (Bottom Menu) - grammY syntax
+        /*
+        const keyboard = new Keyboard()
+            .text('👤 Profile').text('💳 Quota').row()
+            .text('❌ Close')
+            .resized();
+        */
 
-      await ctx.replyWithMarkdown(menuText/*, keyboard*/);
+        await ctx.reply(menuText, {
+            parse_mode: 'Markdown'
+            // reply_markup: keyboard
+        });
     }
 };

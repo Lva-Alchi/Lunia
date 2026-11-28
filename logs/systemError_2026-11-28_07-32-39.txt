@@ -1,0 +1,20 @@
+
+========================================
+🚨 SYSTEM FATAL ERROR (STARTUP/RUNTIME)
+========================================
+DATE/TIME : 28/11/2026, 07.32.39
+----------------------------------------
+ERROR   : GrammyError
+MESSAGE : Call to 'getMe' failed! (401: Unauthorized)
+----------------------------------------
+STACK TRACE :
+GrammyError: Call to 'getMe' failed! (401: Unauthorized)
+    at toGrammyError (D:\Alchi\base-telegram-bot\node_modules\grammy\out\core\error.js:47:12)
+    at ApiClient.callApi (D:\Alchi\base-telegram-bot\node_modules\grammy\out\core\client.js:101:48)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async withRetries (D:\Alchi\base-telegram-bot\node_modules\grammy\out\bot.js:528:41)
+    at async Bot.init (D:\Alchi\base-telegram-bot\node_modules\grammy\out\bot.js:174:22)
+    at async Promise.all (index 0)
+    at async Bot.start (D:\Alchi\base-telegram-bot\node_modules\grammy\out\bot.js:303:13)
+    at async D:\Alchi\base-telegram-bot\index.js:230:5
+========================================

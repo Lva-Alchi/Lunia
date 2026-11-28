@@ -12,12 +12,15 @@ module.exports = {
         let userData = await userService.getUser(userId);
         
         if (!userData) {
-          const msg = t(tempLang, 'not_registered', {name: username});
-          ctx.replyWithMarkdown(msg);
-          
+            const msg = t(tempLang, 'not_registered', { name: username });
+            await ctx.reply(msg, { parse_mode: 'Markdown' });
         } else {
-        const replyMessage = t(userData.language, 'welcome_back', {name: username, id: userId, quota: userData.limitQuota});
-        ctx.replyWithMarkdown(replyMessage);
-      }
+            const replyMessage = t(userData.language, 'welcome_back', {
+                name: username,
+                id: userId,
+                quota: userData.limitQuota
+            });
+            await ctx.reply(replyMessage, { parse_mode: 'Markdown' });
+        }
     }
 };

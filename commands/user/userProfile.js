@@ -1,5 +1,4 @@
-// commands/profil.js
-const { Markup } = require('telegraf');
+const { InlineKeyboard } = require('grammy');
 
 module.exports = {
     name: 'profile',
@@ -12,18 +11,17 @@ module.exports = {
                       `🗣 Language : *${user.language.toUpperCase()}*\n` +
                       `🔋 Quota: *${user.limitQuota}*`;
 
-        const inlineKeyboard = Markup.inlineKeyboard([
+        const inlineKeyboard = new InlineKeyboard()
             // Row 1: change language
-            [
-                Markup.button.callback('🇺🇸 English', 'action_lang_en'), 
-                Markup.button.callback('🇮🇩 Indonesia', 'action_lang_id')
-            ],
-            // Row 2 : close (delete chat)
-            [
-                Markup.button.callback('❌  Close', 'action_tutup')
-            ]
-        ]);
+            .text('🇺🇸 English', 'action_lang_en')
+            .text('🇮🇩 Indonesia', 'action_lang_id')
+            .row()
+            // Row 2: close (delete chat)
+            .text('❌ Close', 'action_tutup');
 
-        await ctx.replyWithMarkdown(pesan, inlineKeyboard);
+        await ctx.reply(pesan, {
+            parse_mode: 'Markdown',
+            reply_markup: inlineKeyboard
+        });
     }
 };

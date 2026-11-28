@@ -5,7 +5,7 @@
 # 🤖 LUNIA - Chatbot Template 🌙
 
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen)](https://nodejs.org/)
-[![Framework](https://img.shields.io/badge/framework-Telegraf.js-blue)](https://telegraf.js.org/)
+[![Framework](https://img.shields.io/badge/framework-grammY-blue)](https://grammy.dev/)
 [![Database](https://img.shields.io/badge/database-JSON%20%7C%20MongoDB-orange)](https://www.mongodb.com/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-red.svg?style=flat)](https://github.com/Lva-Alchi/base-telegram-bot/blob/main/LICENSE)
 

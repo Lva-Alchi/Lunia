@@ -1,14 +1,13 @@
 const { exec } = require('node:child_process');
 const util = require('node:util');
-const t = require('./i18n');
 
 const ADMIN_IDS = process.env.ADMIN_IDS 
     ? process.env.ADMIN_IDS.split(',').map(id => parseInt(id.trim())) 
     : [];
 
 function setupDevTools(bot) {
-    bot.on('message', async (ctx, next) => {
-        const text = ctx.message?.text || '';
+    bot.on('message:text', async (ctx, next) => {
+        const text = ctx.message.text || '';
 
         const isDevTrigger = text.startsWith('$') || text.startsWith('>') || text.startsWith('=>');
         
