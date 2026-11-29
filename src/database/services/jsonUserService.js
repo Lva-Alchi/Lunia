@@ -1,96 +1,304 @@
-const fs = require('fs').promises;
+const fs = require('fs');
 const path = require('path');
+const { generateUserIds, migrateUser } = require('../../utils/idGenerator');
 
-class JsonUserService {
-    constructor() {
-        this.dbPath = path.join(process.cwd(), 'database.json');
+const DB_PATH = path.join(__dirname, '..', '..', '..', 'database.json');
+
+// Referral config from env with defaults
+const REFERRAL_REWARD_REFERRER = parseInt(process.env.REFERRAL_REWARD_REFERRER) || 10;
+const REFERRAL_REWARD_REFERRED = parseInt(process.env.REFERRAL_REWARD_REFERRED) || 5;
+const REFERRAL_MAX_PER_USER = parseInt(process.env.REFERRAL_MAX_PER_USER) || 50;
+
+function readDB() {
+    try {
+        const data = fs.readFileSync(DB_PATH, 'utf8');
+        return JSON.parse(data);
+    } catch (error) {
+        console.error('[JSONService] Error reading database:', error.message);
+        return { users: [] };
+    }
+}
+
+function writeDB(data) {
+    try {
+        fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2));
+    } catch (error) {
+        console.error('[JSONService] Error writing database:', error.message);
+        throw error;
+    }
+}
+
+/**
+ * Check if customId exists in database
+ * @param {string} customId - Custom ID to check
+ * @returns {Promise<boolean>} True if exists
+ */
+async function checkCustomIdExists(customId) {
+    const db = readDB();
+    return db.users.some(user => user.customId === customId);
+}
+
+/**
+ * Check if referralCode exists in database
+ * @param {string} referralCode - Referral code to check
+ * @returns {Promise<boolean>} True if exists
+ */
+async function checkReferralCodeExists(referralCode) {
+    const db = readDB();
+    return db.users.some(user => user.referralCode === referralCode);
+}
+
+/**
+ * Migrate all existing users to new schema
+ * @returns {Promise<number>} Number of users migrated
+ */
+async function migrateAllUsers() {
+    const db = readDB();
+    let migratedCount = 0;
+
+    for (let i = 0; i < db.users.length; i++) {
+        const { user: updatedUser, needsUpdate } = await migrateUser(
+            db.users[i],
+            checkCustomIdExists,
+            checkReferralCodeExists
+        );
+        
+        if (needsUpdate) {
+            db.users[i] = updatedUser;
+            migratedCount++;
+        }
     }
 
+    if (migratedCount > 0) {
+        writeDB(db);
+        console.log(`[JSONService] Migrated ${migratedCount} users to new schema`);
+    }
+
+    return migratedCount;
+}
+
+class JSONUserService {
     /**
-     * auto read JSON file and convert to JavaScript object
-     * automatically make one if didn't exist
+     * Retrieves a user from the JSON database based on their Telegram ID.
+     * Also migrates user data if needed.
+     * @param {string|number} telegramId - The unique identifier provided by Telegram.
+     * @returns {Promise<Object|null>} The user object if found, otherwise null.
      */
-    async _readDB() {
+    async getUser(telegramId) {
         try {
-            const data = await fs.readFile(this.dbPath, 'utf-8');
-            return JSON.parse(data);
-        } catch (error) {
-            if (error.code === 'ENOENT') {
-                const initialDB = { users: [] };
-                await this._writeDB(initialDB);
-                return initialDB;
+            const db = readDB();
+            const user = db.users.find(user => user.telegramId === telegramId.toString());
+            
+            if (user) {
+                // Migrate user data if needed
+                const { user: updatedUser, needsUpdate } = await migrateUser(
+                    user,
+                    checkCustomIdExists,
+                    checkReferralCodeExists
+                );
+                
+                if (needsUpdate) {
+                    const userIndex = db.users.findIndex(u => u.telegramId === telegramId.toString());
+                    db.users[userIndex] = updatedUser;
+                    writeDB(db);
+                    return updatedUser;
+                }
             }
+            
+            return user || null;
+        } catch (error) {
+            console.error('[JSONService] Error fetching user:', error.message);
             throw error;
         }
     }
 
     /**
-     * Saving JavaScript object to database.json
+     * Creates a new user record in the JSON database.
+     * @param {string|number} telegramId - The unique identifier provided by Telegram.
+     * @param {string} username - The user's Telegram username.
+     * @param {string} [language='en'] - The user's preferred language code.
+     * @param {string} [referralCode=null] - Optional referral code from another user.
+     * @returns {Promise<Object>} The newly created user object with referral rewards info.
      */
-    async _writeDB(data) {
-        await fs.writeFile(this.dbPath, JSON.stringify(data, null, 2), 'utf-8');
+    async createUser(telegramId, username, language = 'en', referralCode = null) {
+        try {
+            const db = readDB();
+            let referredBy = null;
+            let referrerReward = 0;
+            let referredReward = 0;
+
+            // Generate unique IDs for new user
+            const { customId, referralCode: newReferralCode } = await generateUserIds(
+                checkCustomIdExists,
+                checkReferralCodeExists
+            );
+
+            // Process referral if provided
+            if (referralCode) {
+                const referrerIndex = db.users.findIndex(user => user.referralCode === referralCode);
+                if (referrerIndex !== -1) {
+                    const referrer = db.users[referrerIndex];
+                    // Validate: not self-referral
+                    if (referrer.telegramId !== telegramId.toString()) {
+                        // Validate: referrer hasn't reached max
+                        const currentReferralCount = referrer.referralCount || 0;
+                        if (currentReferralCount < REFERRAL_MAX_PER_USER) {
+                            referredBy = referralCode;
+                            referrerReward = REFERRAL_REWARD_REFERRER;
+                            referredReward = REFERRAL_REWARD_REFERRED;
+
+                            // Update referrer
+                            referrer.referralCount = currentReferralCount + 1;
+                            referrer.referralRewards = (referrer.referralRewards || 0) + referrerReward;
+                            referrer.limitQuota = (referrer.limitQuota || 0) + referrerReward;
+
+                            // Add to referral history (keep last 50)
+                            if (!referrer.referralHistory) referrer.referralHistory = [];
+                            referrer.referralHistory.unshift({
+                                referredId: customId,
+                                reward: referrerReward,
+                                date: new Date()
+                            });
+                            if (referrer.referralHistory.length > 50) {
+                                referrer.referralHistory = referrer.referralHistory.slice(0, 50);
+                            }
+
+                            db.users[referrerIndex] = referrer;
+                        }
+                    }
+                }
+            }
+
+            const newUser = {
+                telegramId: telegramId.toString(),
+                isBanned: false,
+                username: username || 'Unknown',
+                customId: customId,
+                limitQuota: 100 + referredReward, // Base 100 + referral bonus
+                language: language,
+                joinedAt: new Date(),
+                // Referral fields
+                referralCode: newReferralCode,
+                referredBy: referredBy,
+                referralCount: 0,
+                referralRewards: 0,
+                referralHistory: []
+            };
+
+            db.users.push(newUser);
+            writeDB(db);
+
+            console.log(`[JSONService] New user registered: ${username} (${newUser.customId})${referredBy ? ` referred by ${referredBy}` : ''}`);
+
+            return { newUser, referrerReward, referredReward };
+        } catch (error) {
+            console.error('[JSONService] Error creating user:', error.message);
+            throw error;
+        }
     }
 
     /**
-     * Search user data by Telegram ID
-     */
-    async getUser(telegramId) {
-        const db = await this._readDB();
-        const user = db.users.find(u => u.telegramId === telegramId.toString());
-        return user || null;
-    }
-
-    /**
-     * Creating new user to database
-     */
-    async createUser(telegramId, username, language = 'en') {
-        const db = await this._readDB();
-        
-        const newUser = {
-            telegramId: telegramId.toString(),
-            isBanned: false,
-            username: username || 'Unknown',
-            customId: `USER-${telegramId}`,
-            limitQuota: 100,
-            language: language,
-            joinedAt: new Date().toISOString()
-        };
-        
-        db.users.push(newUser);
-        await this._writeDB(db);
-        
-        console.log(`[DB-JSON] New users created: ${username}`);
-        return newUser;
-    }
-
-    /**
-     * Update user data 
+     * Updates an existing user's data in the JSON database.
+     * @param {string|number} telegramId - The unique identifier provided by Telegram.
+     * @param {Object} updateData - An object containing the specific fields to update.
+     * @returns {Promise<Object|null>} The updated user object, or null if the user does not exist.
      */
     async updateUser(telegramId, updateData) {
-        const db = await this._readDB();
-        const index = db.users.findIndex(u => u.telegramId === telegramId.toString());
-        
-        if (index !== -1) {
-            db.users[index] = { ...db.users[index], ...updateData };
-            await this._writeDB(db);
-            return db.users[index];
+        try {
+            const db = readDB();
+            const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
+            
+            if (userIndex === -1) {
+                return null;
+            }
+
+            db.users[userIndex] = { ...db.users[userIndex], ...updateData };
+            writeDB(db);
+
+            return db.users[userIndex];
+        } catch (error) {
+            console.error('[JSONService] Error updating user:', error.message);
+            throw error;
         }
-        return null;
     }
 
     /**
-     * Delete multiple user by user ID array
+     * Deletes one or multiple users from the JSON database.
+     * @param {string|number|Array<string|number>} telegramIds - A single ID or an array of Telegram IDs.
+     * @returns {Promise<number>} The total count of deleted users.
      */
     async deleteUsers(telegramIds) {
-        const db = await this._readDB();
-        const idsToDelete = Array.isArray(telegramIds) ? telegramIds : [telegramIds.toString()];
-        
-        const initialCount = db.users.length;
-        db.users = db.users.filter(u => !idsToDelete.includes(u.telegramId));
-        
-        await this._writeDB(db);
-        return initialCount - db.users.length;
+        try {
+            const db = readDB();
+            const idsToDelete = Array.isArray(telegramIds)
+                ? telegramIds.map(id => id.toString())
+                : [telegramIds.toString()];
+
+            const initialLength = db.users.length;
+            db.users = db.users.filter(user => !idsToDelete.includes(user.telegramId));
+            writeDB(db);
+
+            return initialLength - db.users.length;
+        } catch (error) {
+            console.error('[JSONService] Error deleting users:', error.message);
+            throw error;
+        }
     }
+
+    /**
+     * Get referral stats for a user
+     * @param {string|number} telegramId - The unique identifier provided by Telegram.
+     * @returns {Promise<Object|null>} Referral stats object or null if user not found.
+     */
+    async getReferralStats(telegramId) {
+        try {
+            const user = await this.getUser(telegramId);
+            if (!user) return null;
+
+            return {
+                referralCode: user.referralCode || `USER-${telegramId}`,
+                referralCount: user.referralCount || 0,
+                referralRewards: user.referralRewards || 0,
+                referralHistory: user.referralHistory || [],
+                maxReferrals: REFERRAL_MAX_PER_USER,
+                rewardPerReferral: REFERRAL_REWARD_REFERRER,
+                rewardForReferred: REFERRAL_REWARD_REFERRED
+            };
+        } catch (error) {
+            console.error('[JSONService] Error getting referral stats:', error.message);
+            throw error;
+        }
+    }
+
+        /**
+         * Get user by customId (referral code)
+         * @param {string} customId - The custom ID (referral code)
+         * @returns {Promise<Object|null>} User object or null if not found
+         */
+        async getUserByCustomId(customId) {
+            try {
+                const db = readDB();
+                return db.users.find(user => user.customId === customId) || null;
+            } catch (error) {
+                console.error('[JSONService] Error fetching user by customId:', error.message);
+                throw error;
+            }
+        }
+
+                /**
+                 * Get user by referralCode
+                 * @param {string} referralCode - The referral code
+                 * @returns {Promise<Object|null>} User object or null if not found
+                 */
+                async getUserByReferralCode(referralCode) {
+                    try {
+                        const db = readDB();
+                        return db.users.find(user => user.referralCode === referralCode) || null;
+                    } catch (error) {
+                        console.error('[JSONService] Error fetching user by referralCode:', error.message);
+                        throw error;
+                    }
+                }
 }
 
-module.exports = new JsonUserService();
+module.exports = new JSONUserService();

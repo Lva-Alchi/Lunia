@@ -14,7 +14,8 @@
     "help": "Show bot usage guide",
     "start": "Start conversation with the bot!",
     "setlang": "Change bot language to another language",
-    "profile": "Display user account data"
+      "profile": "Display user account data",
+      "referral": "View your referral code and invite friends"
   },
   "games": {
     "slot": {
@@ -51,5 +52,35 @@
   "banned": "🚫 **ACCOUNT BANNED**\n\nSorry, you have been banned by the Admin for violating the rules and can no longer use this bot.",
   "is_banned": "Your account has been banned!",
   "signFirst": "🛑 **Access Denied!**\n\nYou are not registered in our system yet. Please register first to use the bot features.",
-  "internalError": "❗ Sorry, an internal error occurred"
+  "internalError": "❗ Sorry, an internal error occurred",
+    "referral": {
+      "title": "🔗 **Referral Program**",
+      "yourCode": "Your Code",
+      "shareLink": "Share Link",
+      "copied": "Copied: {code}",
+      "shareLinkCopied": "Share link copied to clipboard!",
+      "stats": {
+        "title": "📊 **Referral Statistics**",
+        "totalInvites": "Total Invites",
+        "quotaEarned": "Quota Earned",
+        "maxLimit": "Max Limit"
+      },
+      "history": {
+        "title": "📜 **Referral History**",
+        "empty": "No referral history yet. Start inviting friends!"
+      },
+      "rewards": {
+        "referrer": "You get {amount} Quota per invite",
+        "referred": "Friend gets {amount} Quota bonus"
+      },
+      "noReferrer": "No referrer",
+      "success": "✅ Referral applied! You got {amount} Quota bonus!",
+      "referrerReward": "🎉 {name} used your code! You got {amount} Quota!",
+      "error": {
+        "invalidCode": "❌ Invalid referral code",
+        "selfReferral": "❌ You cannot use your own referral code",
+        "maxReached": "❌ This referrer has reached max invites",
+        "alreadyRegistered": "❌ Referral only works for new users"
+      }
+    }
 }

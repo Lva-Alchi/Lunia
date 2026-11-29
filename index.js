@@ -105,7 +105,7 @@ const categoryStyles = {
     'admin': '🛡 𝐀𝐃𝐌𝐈𝐍𝐒 ',
     'user': '👤 𝐔𝐒𝐄𝐑',
     'games': '🎮 𝐆𝐀𝐌𝐄𝐒'
-};
+}; //Style ini akan dipakai juga pada tampilan menu bot
 
 function readAllCommandFiles(dir) {
     let files = [];
@@ -212,6 +212,38 @@ bot.callbackQuery('action_lang_id', async (ctx) => {
 bot.callbackQuery('action_tutup', async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.deleteMessage();
+});
+
+// Referral callback handlers
+bot.callbackQuery(/^referral_/, async (ctx) => {
+    const referralCommand = bot.commandsList.get('referral');
+    if (referralCommand && referralCommand.handleCallback) {
+        await referralCommand.handleCallback(ctx);
+    }
+});
+
+bot.callbackQuery('action_referral', async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const referralCommand = bot.commandsList.get('referral');
+    if (referralCommand) {
+        await referralCommand.execute(ctx);
+    }
+});
+
+bot.callbackQuery(/^copy_referral_/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const referralCommand = bot.commandsList.get('referral');
+    if (referralCommand && referralCommand.handleCallback) {
+        await referralCommand.handleCallback(ctx);
+    }
+});
+
+bot.callbackQuery(/^share_referral_/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const referralCommand = bot.commandsList.get('referral');
+    if (referralCommand && referralCommand.handleCallback) {
+        await referralCommand.handleCallback(ctx);
+    }
 });
 
 // 4. GLOBAL ERROR HANDLER & START THE BOT

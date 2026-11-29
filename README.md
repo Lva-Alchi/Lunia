@@ -1,158 +1,148 @@
 <div align="center">
-  <img src="./src/images/logo.png" width=80% height=80%> 
+  <img src="./src/images/logo.png" width="240" alt="Lunia bot logo">
 </div>
 
-# 🤖 LUNIA - Chatbot Template 🌙
+# Lunia Telegram Bot
 
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D16.0.0-brightgreen)](https://nodejs.org/)
-[![Framework](https://img.shields.io/badge/framework-grammY-blue)](https://grammy.dev/)
-[![Database](https://img.shields.io/badge/database-JSON%20%7C%20MongoDB-orange)](https://www.mongodb.com/)
-[![License](https://img.shields.io/badge/license-Apache%202.0-red.svg?style=flat)](https://github.com/Lva-Alchi/base-telegram-bot/blob/main/LICENSE)
+Template bot Telegram modular berbasis Node.js dan [grammY](https://grammy.dev/), dengan dukungan penyimpanan JSON lokal atau MongoDB, pemuatan perintah otomatis, dan penanganan error terintegrasi.
 
-A robust, production-ready Telegram Bot boilerplate built with **Telegraf.js**. This project features a modular architecture, advanced developer tools, and flexible database support (JSON/MongoDB) optimized for performance and scalability.
-
----
-
-## 🚀 Core Features
-
-* **📊 Modular Database Services**: Singleton-patterned CRUD operations supporting both local **JSON** storage and **MongoDB** (via Mongoose).
-* **📁 Error Management**: Automated logging system for system-level fatal errors and user-level runtime exceptions.
-* **⚙️ Production Optimized**: Includes graceful shutdown protocols and Nodemon configuration to prevent restart loops during database writes.
-
-## 🚀 Additional Features 
-
-* **🛡️ Advanced Developer Tools**: Integrated `eval`, `exec`, and `async eval` commands with strict administrator-only access via environment variables.
-* **🗂️ Auto Detection Commands**: Automatically scans and loads command files from directories, removing the need for manual imports.
-* **🌐 Automatic Translation**: Translates text in real-time to provide seamless multi-language support.
-* **📑 Dynamic Command Menu**: Auto-generates a categorized help menu based on folder structure, featuring customizable headers.
-
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D16-brightgreen)](https://nodejs.org/)
+[![grammY](https://img.shields.io/badge/Framework-grammY-blue)](https://grammy.dev/)
+[![Database](https://img.shields.io/badge/Database-JSON%20%7C%20MongoDB-orange)](https://www.mongodb.com/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-red.svg)](LICENSE)
 
 ---
 
-## 🛠️ Project Structure
+## Fitur
 
-```text
-.
-├── commands           # Bot command handlers
-│   ├── admin           
-│   ├── games           
-│   ├── general         
-│   └── user            
-├── logs               # System logs (Errors, etc)
-│   └── A               
-├── src                 # Core application code
-│   ├── database        # DB models and services
-│   ├── lib             # Core libraries and wrappers
-│   ├── locales         # Language translation files
-│   └── utils           # Helper functions
-├── .gitignore          
-├── index.js            # Main entry point
-├── LICENSE             
-├── nodemon.json        # Nodemon configuration
-├── package-lock.json   # Locked dependencies tree
-├── package.json        # Project metadata and scripts
-├── README.md           # Project documentation
-└── sample.env          # Environment variables template
-```
+- **Arsitektur modular** dengan pemuatan perintah otomatis dari direktori `commands/`.
+- **Database fleksibel** menggunakan JSON lokal atau MongoDB melalui Mongoose.
+- **Registrasi dan bahasa pengguna** dengan dukungan lokal `en` dan `id`.
+- **Menu dan kategori dinamis** berdasarkan struktur folder.
+- **Logging terpusat** untuk error sistem dan kesalahan eksekusi perintah.
+- **Developer tools** untuk admin melalui eval JavaScript dan eksekusi shell.
+- **Shutdown aman** melalui sinyal `SIGINT` dan `SIGTERM`.
 
 ---
 
-## 📦 Installation
+## Prasyarat
 
-### Prerequisites
+- Node.js 16 atau lebih baru
+- npm
+- Token bot Telegram dari [@BotFather](https://t.me/BotFather)
 
-* **Node.js** v16.0.0 or higher
-* **NPM** or **Yarn**
+## Instalasi
 
-### Setup
-
-1. **Clone the repository:**
 ```bash
 git clone https://github.com/Lva-Alchi/base-telegram-bot.git
 cd base-telegram-bot
-
-```
-
-
-2. **Install dependencies:**
-```bash
 npm install
-
+cp sample.env .env
 ```
 
+Isi variabel lingkungan di file `.env`:
 
-3. **Configure Environment Variables:**
-<br/>Create a `.env` file in the root directory:
 ```env
-TELEGRAM_BOT_TOKEN=<your_token>
-ADMIN_IDS=<admin_accounts_id>
+TELEGRAM_BOT_TOKEN=123456789:replace_with_your_bot_token
+ADMIN_IDS=123456789,987654321
 
-# DB Engine : 'local' or 'mongodb'(cloud)
+# Gunakan "local" atau "mongodb"
 DB_ENGINE=local
-# Paste Mongo URI here if using cloud (leave empty if using 'local')
 MONGODB_URI=
 ```
-  or copy and edit the `sample.env` file:
-```env
-cp sample.env .env
-nano .env
-```
 
+| Variabel | Wajib | Keterangan |
+| --- | --- | --- |
+| `TELEGRAM_BOT_TOKEN` | Ya | Token API bot dari BotFather |
+| `ADMIN_IDS` | Tidak | ID Telegram admin, dipisahkan koma |
+| `DB_ENGINE` | Ya | `local` untuk JSON atau `mongodb` untuk MongoDB |
+| `MONGODB_URI` | Untuk MongoDB | Connection string MongoDB |
+
+Untuk MongoDB, ubah `DB_ENGINE=mongodb` dan isi `MONGODB_URI`. Untuk penyimpanan lokal, gunakan `DB_ENGINE=local` dan biarkan URI kosong.
 
 ---
 
-## 🖥️ Run
+## Menjalankan Bot
 
-### Development Mode
-
-Runs the bot with `nodemon`, automatically ignoring database changes to prevent restart loops:
+Mode pengembangan:
 
 ```bash
 npm run dev
-
 ```
 
-### Production Mode
-
-Standard execution for stable environments:
+Mode produksi:
 
 ```bash
 npm start
-
 ```
 
 ---
 
-## 🔧 Developer Commands
+## Perintah Developer
 
-Accessible only to IDs defined in the `ADMIN_IDS` environment variable.
+Fitur ini hanya dapat digunakan oleh ID Telegram yang terdaftar pada `ADMIN_IDS`.
 
-| Trigger | Description | Example |
+| Awalan | Fungsi | Contoh |
 | --- | --- | --- |
-| `$` | Execute terminal/shell commands | `$ npm install` |
-| `>` | Evaluate single-line JavaScript | `> ctx.me` |
-| `=>` | Evaluate multi-line Async JS | `=> await ctx.reply('Hi')` |
-| `>` (Reply) | Dump message metadata | *Reply to any msg with `>`* |
+| `$ ` | Eksekusi perintah shell | `$ npm install` |
+| `> ` | Evaluasi JavaScript satu baris | `> ctx.me` |
+| `=> ` | Evaluasi JavaScript async | `=> await ctx.reply('Halo')` |
+| `>` sebagai balasan | Menampilkan metadata pesan | Balas pesan, lalu kirim `>` |
+
+> Developer tools dapat menjalankan perintah shell dan kode JavaScript. Gunakan hanya di lingkungan yang aman dan jangan membuka akses kepada pengguna yang tidak dipercaya.
 
 ---
 
-## 🛡️ Graceful Shutdown
+## Struktur Perintah
 
-The application listens for `SIGINT` and `SIGTERM` signals. This ensures the bot disconnects from the Telegram API properly before the Node.js process terminates, preventing **409 Conflict** errors upon the next startup.
+Tambahkan modul perintah sebagai berkas JavaScript di bawah `commands/`. Folder tingkat pertama secara otomatis digunakan sebagai kategori.
+
+```text
+commands/
+├── admin/
+├── games/
+├── general/
+└── user/
+```
+
+Contoh format modul:
+
+```js
+module.exports = {
+  name: 'contoh',
+  category: 'General',
+  execute: async (ctx) => {
+    await ctx.reply('Contoh respons bot');
+  }
+};
+```
+
+## Struktur Direktori
+
+```text
+.
+├── commands/              # Handler perintah bot
+├── logs/                  # Log error aplikasi
+├── src/
+│   ├── database/          # Koneksi, model, dan layanan data
+│   ├── lib/               # Fungsi aplikasi
+│   ├── locales/           # Terjemahan
+│   └── utils/             # Logger, i18n, dan developer tools
+├── index.js               # Entry point aplikasi
+├── nodemon.json           # Konfigurasi pengembangan
+├── package.json           # Dependensi dan npm scripts
+└── sample.env             # Template variabel lingkungan
+```
+
+## Lisensi
+
+Proyek ini dilisensikan di bawah [Apache License 2.0](LICENSE).
 
 ---
 
-## 📝 License
+## Dukungan
 
-This project is licensed under the APACHE 2.0 License - see the [LICENSE](https://github.com/Lva-Alchi/base-telegram-bot/blob/main/LICENSE) file for details.
+Jika proyek ini membantu pengembangan bot Anda, dukung pengembangan melalui:
 
----
-
-## 🤝 Support & Donation
-
-If this boilerplate accelerated your development workflow, consider supporting the project. Your contributions help maintain the repository and fund future feature development.
-
-<p align="center">
-  <a href="https://ko-fi.com/alchi"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black" alt="Ko-Fi"></a>
-  <a href="https://trakteer.id/alchiwak/gift"><img src="https://img.shields.io/badge/Trakteer-red?style=for-the-badge&logo=Trakteer&color=BD2426" alt="Trakteer"</a>
-</p>
+- [Ko-fi](https://ko-fi.com/alchi)
+- [Trakteer](https://trakteer.id/alchiwak/gift)
