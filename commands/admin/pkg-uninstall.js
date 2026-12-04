@@ -6,6 +6,7 @@ const t = require('../../src/utils/i18n');
 module.exports = {
     name: 'uninstall',
     description: 'desc.uninstall',
+    adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
         const adminIds = process.env.ADMIN_IDS.split(',');

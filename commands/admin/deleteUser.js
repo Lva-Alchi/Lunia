@@ -4,6 +4,7 @@ const t = require('../../src/utils/i18n.js');
 module.exports = {
   name: 'delUser',
   description: 'desc.delUser',
+  adminOnly: true,
   showInMenu: true,
   async execute(ctx) {
     const adminIds = process.env.ADMIN_IDS.split(',');

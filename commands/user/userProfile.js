@@ -15,6 +15,7 @@ module.exports = {
         
         let pesan = `👤 **USER PROFILE**\n\n` +
                       `🆔 System ID: \`${user.customId}\`\n` +
+                      `🪪 Telegram ID: \`${userId}\`\n` +
                       `🗣 Language : *${user.language.toUpperCase()}*\n` +
                       `🔋 Quota: *${user.limitQuota}*`;
         

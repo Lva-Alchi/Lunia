@@ -49,6 +49,9 @@ ADMIN_IDS=123456789,987654321
 # Gunakan "local" atau "mongodb"
 DB_ENGINE=local
 MONGODB_URI=
+
+# Grup wajib (kosongkan untuk menonaktifkan)
+REQUIRED_GROUPS=@grupwajib1,-1001234567890|https://t.me/+HASH
 ```
 
 | Variabel | Wajib | Keterangan |
@@ -57,6 +60,7 @@ MONGODB_URI=
 | `ADMIN_IDS` | Tidak | ID Telegram admin, dipisahkan koma |
 | `DB_ENGINE` | Ya | `local` untuk JSON atau `mongodb` untuk MongoDB |
 | `MONGODB_URI` | Untuk MongoDB | Connection string MongoDB |
+| `REQUIRED_GROUPS` | Tidak | Grup wajib sebelum pakai bot, dipisah koma. Public: `@username` / link t.me, Private: ID grup (bot harus admin), opsional ID|LINK untuk tombol join tanpa bot admin. Kosong = nonaktif |
 
 Untuk MongoDB, ubah `DB_ENGINE=mongodb` dan isi `MONGODB_URI`. Untuk penyimpanan lokal, gunakan `DB_ENGINE=local` dan biarkan URI kosong.
 

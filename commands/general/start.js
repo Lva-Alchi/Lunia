@@ -1,5 +1,6 @@
 const userService = require('../../src/database/services/userService');
 const t = require('../../src/utils/i18n');
+const { getMissingGroups, buildJoinPrompt } = require('../../src/utils/groupCheck');
 
 module.exports = {
     name: 'start',
@@ -17,6 +18,13 @@ module.exports = {
         let userData = await userService.getUser(userId);
         
         if (!userData) {
+            // Check group-join gate before registration
+            const missing = await getMissingGroups(ctx, userId);
+            if (missing.length > 0) {
+                const prompt = await buildJoinPrompt(ctx, missing, tempLang);
+                return await ctx.reply(prompt.text, { reply_markup: prompt.reply_markup });
+            }
+
             // New user with referral code from deep link
             if (referralCode) {
                 const result = await userService.createUser(userId, username, tempLang, referralCode);

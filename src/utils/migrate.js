@@ -6,9 +6,9 @@
 require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
-const { generateUserIds, migrateUser } = require('./src/utils/idGenerator');
+const { generateUserIds, migrateUser } = require('./idGenerator');
 
-const DB_PATH = path.join(__dirname, 'database.json');
+const DB_PATH = path.join(__dirname, '..', '..', 'database.json');
 
 function readDB() {
     try {

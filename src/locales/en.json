@@ -53,6 +53,13 @@
   "is_banned": "Your account has been banned!",
   "signFirst": "🛑 **Access Denied!**\n\nYou are not registered in our system yet. Please register first to use the bot features.",
   "internalError": "❗ Sorry, an internal error occurred",
+  "join_required": "🔒 **Access Denied!**\n\nYou must join all required groups before using this bot.\nJoin via the buttons below, then press **🔄 Check Status**.",
+  "join_check_ok": "✅ Thanks for joining all required groups! You can now use this bot.",
+  "join_check_ok_login": "✅ Thanks for joining all required groups! Please /login again to register.",
+  "join_check_fail": "⚠️ You haven't joined all required groups yet. Please try again!",
+  "join_btn": "📢 Join Group",
+  "join_check_btn": "🔄 Check Status",
+  "join_link_fail": "❗ Group link is unavailable. Contact the admin.",
     "referral": {
       "title": "🔗 **Referral Program**",
       "yourCode": "Your Code",

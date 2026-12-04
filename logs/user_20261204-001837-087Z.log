@@ -1,0 +1,16 @@
+user error | 4/12/2026, 07.18.37
+user: 1294664175 (@Lovea87)
+input: check_join
+error: GrammyError: Call to 'editMessageText' failed! (400: Bad Request: message is not modified: specified new message content and reply markup are exactly the same as a current content and reply markup of the message)
+stack:
+GrammyError: Call to 'editMessageText' failed! (400: Bad Request: message is not modified: specified new message content and reply markup are exactly the same as a current content and reply markup of the message)
+    at toGrammyError (D:\Alchi\lunia\node_modules\grammy\out\core\error.js:47:12)
+    at ApiClient.callApi (D:\Alchi\lunia\node_modules\grammy\out\core\client.js:101:48)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async D:\Alchi\lunia\index.js:259:5
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:659:13
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:62:13
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:659:13
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:62:13
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:659:13
+    at async D:\Alchi\lunia\node_modules\grammy\out\composer.js:62:13

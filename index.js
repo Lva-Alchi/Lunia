@@ -1,4 +1,4 @@
-//©ALCHI
+﻿//©ALCHI
 const { logSystemError, logUserError } = require('./src/utils/logger');
 process.on('uncaughtException', (err) => {
     logSystemError(err);
@@ -18,6 +18,7 @@ const path = require('path');
 const setupDevTools = require('./src/utils/devtools');
 const t = require('./src/utils/i18n');
 const { getAvailableLanguage } = require('./src/lib/function');
+const { getMissingGroups, buildJoinPrompt } = require('./src/utils/groupCheck');
 
 const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
 if (!token) {
@@ -25,6 +26,11 @@ if (!token) {
 }
 if (token.includes('>') || token.includes('<')) {
     throw new Error("TELEGRAM_BOT_TOKEN masih menggunakan placeholder!");
+}
+
+// Admin/dev bot (ADMIN_IDS di .env, dipisah koma)
+function isAdminId(id) {
+    return (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean).includes(String(id));
 }
 
 const bot = new Bot(token);
@@ -73,11 +79,32 @@ bot.use(async (ctx, next) => {
         return next();
     }
 
+    // Whitelist callback gate join grup agar tidak loop
+    if (callbackData === 'check_join' || callbackData === 'join_fail') {
+        return next();
+    }
+
+    // Admin/dev: command admin-only bebas gate join (penegakan admin-only ada di handler command)
+    const invokedName = tks.startsWith('/') ? tks.slice(1).trim().split(/\s+/)[0].split('@')[0] : '';
+    const invokedCmd = invokedName ? ctx.commandsList.get(invokedName) : null;
+    if (isAdminId(userId) && invokedCmd && invokedCmd.adminOnly) return next();
+
     // Tolak user yang belum terdaftar
     if (!userData) {
         const pesanTolak = t(userLang, 'signFirst');
         const tombolMulai = new InlineKeyboard().text('🚀 Login / Sign-Up', 'btn_login');
+        const missingGroups = await getMissingGroups(ctx, userId);
+        if (missingGroups.length > 0) {
+        const prompt = await buildJoinPrompt(ctx, missingGroups, activeLang);
 
+        if (ctx.message) {
+            return await ctx.reply(prompt.text, { reply_markup: prompt.reply_markup });
+        }
+        if (ctx.callbackQuery) {
+            return await ctx.answerCallbackQuery({ text: t(activeLang, 'join_required'), show_alert: true });
+        }
+        return;
+    }
         if (ctx.message) {
             return await ctx.reply(pesanTolak, {
                 reply_markup: tombolMulai,
@@ -86,6 +113,20 @@ bot.use(async (ctx, next) => {
         }
         if (ctx.callbackQuery) {
             return await ctx.answerCallbackQuery({ text: t(userLang, 'signFirst'), show_alert: true });
+        }
+        return;
+    }
+
+    // Wajib join grup: blokir user terdaftar yang belum join semua grup wajib
+    const missingGroups = await getMissingGroups(ctx, userId);
+    if (missingGroups.length > 0) {
+        const prompt = await buildJoinPrompt(ctx, missingGroups, activeLang);
+
+        if (ctx.message) {
+            return await ctx.reply(prompt.text, { reply_markup: prompt.reply_markup });
+        }
+        if (ctx.callbackQuery) {
+            return await ctx.answerCallbackQuery({ text: t(activeLang, 'join_required'), show_alert: true });
         }
         return;
     }
@@ -212,6 +253,32 @@ bot.callbackQuery('action_lang_id', async (ctx) => {
 bot.callbackQuery('action_tutup', async (ctx) => {
     await ctx.answerCallbackQuery();
     await ctx.deleteMessage();
+});
+
+// Cek ulang status join grup dari tombol prompt
+bot.callbackQuery('check_join', async (ctx) => {
+    const missing = await getMissingGroups(ctx, ctx.from.id);
+
+    if (missing.length === 0) {
+        await ctx.answerCallbackQuery();
+        await ctx.editMessageText(t(ctx.dbLang, ctx.dbUser ? 'join_check_ok' : 'join_check_ok_login'));
+        return;
+    }
+
+    // Belum lengkap: popup saja, jangan edit pesan (Telegram menolak edit dengan konten identik)
+    await ctx.answerCallbackQuery({ text: t(ctx.dbLang, 'join_check_fail'), show_alert: true });
+});
+
+bot.callbackQuery('join_fail', async (ctx) => {
+    await ctx.answerCallbackQuery({ text: t(ctx.dbLang, 'join_link_fail'), show_alert: true });
+});
+
+// Log chat id agar developer bisa mengisi REQUIRED_GROUPS dengan ID grup private
+bot.on('my_chat_member', async (ctx) => {
+    const chat = ctx.myChatMember.chat;
+    if (chat.type === 'group' || chat.type === 'supergroup') {
+        console.log(`[GroupCheck] Bot added to group "${chat.title}" - ID: ${chat.id}`);
+    }
 });
 
 // Referral callback handlers

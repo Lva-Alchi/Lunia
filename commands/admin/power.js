@@ -3,6 +3,7 @@ const t = require('../../src/utils/i18n');
 module.exports = {
     name: ['stop', 'restart'],
     description: 'desc.power',
+    adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
         const adminIds = process.env.ADMIN_IDS.split(',');

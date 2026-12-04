@@ -6,6 +6,7 @@ const t = require('../../src/utils/i18n.js');
 module.exports = {
     name: 'npq',
     description: 'desc.npq',
+    adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
         const adminIds = process.env.ADMIN_IDS.split(',');

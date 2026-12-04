@@ -7,11 +7,14 @@ module.exports = {
     description: 'desc.menu',
     showInMenu: true,
     async execute(ctx) {
+        const adminIds = (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
+        const isAdmin = adminIds.includes(String(ctx.from.id));
         const unique = new Set(ctx.commandsList.values());
         const categories = {};
         
         for (const cmd of unique) {
             if (cmd.showInMenu === false) continue;
+            if (cmd.adminOnly && !isAdmin) continue;
             const categoryName = cmd.category || '📦 Others';
             if (!categories[categoryName]) {
                 categories[categoryName] = [];
