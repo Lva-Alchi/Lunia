@@ -1,0 +1,8 @@
+{
+  "logMaintenance": {
+    "enabled": false,
+    "intervalHours": 24,
+    "maxAgeHours": 3,
+    "zipBeforeDelete": true
+  }
+}
