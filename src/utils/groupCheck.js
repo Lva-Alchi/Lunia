@@ -2,6 +2,10 @@ const t = require('./i18n');
 
 const warnedEntries = new Set();
 
+// Cache: { userId: { timestamp, missingGroups } } — valid 5 menit
+const missingGroupsCache = new Map();
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
+
 // Public group: @username or t.me link (normalized to @username)
 // Private group: numeric id starting with '-' (bot must be admin there)
 // Any entry may carry an explicit button link: "ID|https://t.me/+HASH" (used for the join button,
@@ -39,6 +43,12 @@ function isMember(member) {
 
 // Returns the required groups the user has NOT joined (fail-closed on API error)
 async function getMissingGroups(ctx, userId) {
+    // Cek cache terlebih dahulu (valid 5 menit)
+    const cacheEntry = missingGroupsCache.get(userId);
+    if (cacheEntry && Date.now() - cacheEntry.timestamp < CACHE_TTL_MS) {
+        return cacheEntry.missing;
+    }
+
     const required = parseRequiredGroups();
     const missing = [];
     for (const group of required) {
@@ -50,6 +60,9 @@ async function getMissingGroups(ctx, userId) {
             missing.push(group);
         }
     }
+
+    // Simpan ke cache
+    missingGroupsCache.set(userId, { timestamp: Date.now(), missing });
     return missing;
 }
 
