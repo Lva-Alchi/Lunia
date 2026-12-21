@@ -14,8 +14,10 @@
     "help": "Show bot usage guide",
     "start": "Start conversation with the bot!",
     "setlang": "Change bot language to another language",
-      "profile": "Display user account data",
-      "referral": "View your referral code and invite friends"
+    "profile": "Display user account data",
+    "referral": "View your referral code and invite friends",
+    "maker": "Create music videos from playlist links",
+    "logmaintenance": "Configure auto zip & delete old log files"
   },
   "games": {
     "slot": {
@@ -60,34 +62,116 @@
   "join_btn": "📢 Join Group",
   "join_check_btn": "🔄 Check Status",
   "join_link_fail": "❗ Group link is unavailable. Contact the admin.",
-    "referral": {
-      "title": "🔗 **Referral Program**",
-      "yourCode": "Your Code",
-      "shareLink": "Share Link",
-      "copied": "Copied: {code}",
-      "shareLinkCopied": "Share link copied to clipboard!",
-      "stats": {
-        "title": "📊 **Referral Statistics**",
-        "totalInvites": "Total Invites",
-        "quotaEarned": "Quota Earned",
-        "maxLimit": "Max Limit"
-      },
-      "history": {
-        "title": "📜 **Referral History**",
-        "empty": "No referral history yet. Start inviting friends!"
-      },
-      "rewards": {
-        "referrer": "You get {amount} Quota per invite",
-        "referred": "Friend gets {amount} Quota bonus"
-      },
-      "noReferrer": "No referrer",
-      "success": "✅ Referral applied! You got {amount} Quota bonus!",
-      "referrerReward": "🎉 {name} used your code! You got {amount} Quota!",
-      "error": {
-        "invalidCode": "❌ Invalid referral code",
-        "selfReferral": "❌ You cannot use your own referral code",
-        "maxReached": "❌ This referrer has reached max invites",
-        "alreadyRegistered": "❌ Referral only works for new users"
-      }
+  "referral": {
+    "title": "🔗 **Referral Program**",
+    "yourCode": "Your Code",
+    "shareLink": "Share Link",
+    "copied": "Copied: {code}",
+    "shareLinkCopied": "Share link copied to clipboard!",
+    "stats": {
+      "title": "📊 **Referral Statistics**",
+      "totalInvites": "Total Invites",
+      "quotaEarned": "Quota Earned",
+      "maxLimit": "Max Limit"
+    },
+    "history": {
+      "title": "📜 **Referral History**",
+      "empty": "No referral history yet. Start inviting friends!"
+    },
+    "rewards": {
+      "referrer": "You get {amount} Quota per invite",
+      "referred": "Friend gets {amount} Quota bonus"
+    },
+    "noReferrer": "No referrer",
+    "success": "✅ Referral applied! You got {amount} Quota bonus!",
+    "referrerReward": "🎉 {name} used your code! You got {amount} Quota!",
+    "error": {
+      "invalidCode": "❌ Invalid referral code",
+      "selfReferral": "❌ You cannot use your own referral code",
+      "maxReached": "❌ This referrer has reached max invites",
+      "alreadyRegistered": "❌ Referral only works for new users"
     }
+  },
+  "maker": {
+    "title": "Auto Music Video Maker",
+    "links": "Tracks",
+    "background": "Background",
+    "font": "Font",
+    "lyrics": "Lyrics",
+    "preview": "Sound Preview",
+    "yes": "On",
+    "no": "Off",
+    "pick": "Pick an action below:",
+    "start_command": "🎵 Press the button below to start creating a music video.",
+    "prompt_links": "📥 Send music links (one per line). Format: `audio_url | lyrics_url | title` (only audio_url required)",
+    "ask_links": "Send music links (one per line). Format: `audio_url | lyrics_url | title` (only audio_url required)",
+    "ask_bg": "Send a photo to use as video background.",
+    "ask_font": "Send a font file (.ttf or .otf) for title/lyrics text.",
+    "no_links": "No playlist links yet. Add links first.",
+    "creating": "Creating {count} video segments, please wait...",
+    "build_start": "⏳ Creating video segments...",
+    "done": "✅ Done creating {count} video segments.",
+    "no_video": "No video to upload yet. Create a batch first.",
+    "upload_start": "⏳ Uploading to YouTube...",
+    "youtube_not_configured": "YouTube not configured (YOUTUBE_ACCESS_TOKEN not set in .env).",
+    "invalid_links": "No valid music links found.",
+    "links_saved": "✅ {count} track links saved.",
+    "bg_saved": "✅ Background saved.",
+    "font_saved": "✅ Font saved.",
+    "send_photo": "Please send a photo.",
+    "send_font": "Please send a font file (.ttf/.otf).",
+    "font_invalid": "File must be a font (.ttf or .otf).",
+    "cancelled": "❌ Cancelled.",
+    "build_error": "❌ Error creating video: {error}",
+    "upload_error": "❌ Error uploading: {error}",
+    "invalid_format": "❌ Invalid format. {use_cmd}",
+    "link_received": "✅ Link received: {title}",
+    "song_downloading": "⬇️ Downloading audio from {title}..."
+  },
+  "builder": {
+    "build_error": "❌ Error creating video: {error}",
+    "upload_error": "❌ Error uploading: {error}",
+    "upload_done": "✅ Upload complete!",
+    "no_video": "No video to upload.",
+    "not_configured": "YouTube not configured."
+  },
+  "adm": {
+    "logm": {
+      "title": "📋 Log Maintenance",
+      "desc": "Configure auto zip and delete old log files periodically.",
+      "status": "Status",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "enabled_now": "✅ Log maintenance enabled.",
+      "disabled_now": "❌ Log maintenance disabled.",
+      "interval": "Interval",
+      "maxage": "Max File Age",
+      "zip": "Zip Before Delete",
+      "yes": "Yes",
+      "no": "No",
+      "files": "Log Files",
+      "on": "Enable",
+      "off": "Disable",
+      "run_now": "Run Now",
+      "zip_now": "Zip Now",
+      "clear_now": "Clear Now",
+      "running": "Running...",
+      "run_done": "Done: {processed} processed, {zipped} zipped, {deleted} deleted. Archive: `{archive}`",
+      "zip_done": "✅ {count} files zipped to `{archive}`.",
+      "clear_done": "✅ {count} log files deleted.",
+      "interval_set": "✅ Interval set to {hours} hours.",
+      "maxage_set": "✅ Max file age set to {hours} hours.",
+      "zip_on": "✅ Zip before delete enabled.",
+      "zip_off": "❌ Zip before delete disabled.",
+      "zip_toggled": "Zip setting toggled.",
+      "use_cmd": "Use command: `{cmd}`",
+      "usage_interval": "Usage: `/logmaintenance interval <hours>` (example: 24)",
+      "usage_maxage": "Usage: `/logmaintenance maxage <hours>` (example: 24)",
+      "usage_zip": "Usage: `/logmaintenance zip on|off`",
+      "skipped_disabled": "Log maintenance is disabled.",
+      "skipped_no_old_files": "No log files older than the age limit.",
+      "skipped_no_files": "No log files to process.",
+      "close": "Close"
+    }
+  }
 }

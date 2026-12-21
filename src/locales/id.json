@@ -14,8 +14,10 @@
     "help": "Tampilkan panduan penggunaan bot",
     "start": "Memulai percakapan dengan bot!",
     "setlang": "Mengubah bahasa bot ke bahasa lain",
-      "profile": "Menampilkan data akun pengguna",
-      "referral": "Lihat kode referral dan undang teman"
+    "profile": "Menampilkan data akun pengguna",
+    "referral": "Lihat kode referral dan undang teman",
+    "maker": "Membuat video musik dari playlist link",
+    "logmaintenance": "Atur auto zip & hapus file log lama"
   },
   "games": {
     "slot": {
@@ -60,34 +62,116 @@
   "join_btn": "📢 Join Grup",
   "join_check_btn": "🔄 Cek Status",
   "join_link_fail": "❗ Link grup tidak tersedia. Hubungi admin.",
-    "referral": {
-      "title": "🔗 **Program Referral**",
-      "yourCode": "Kode Anda",
-      "shareLink": "Bagikan Link",
-      "copied": "Disalin: {code}",
-      "shareLinkCopied": "Link berbagi disalin ke clipboard!",
-      "stats": {
-        "title": "📊 **Statistik Referral**",
-        "totalInvites": "Total Undangan",
-        "quotaEarned": "Kuota Diperoleh",
-        "maxLimit": "Batas Maksimal"
-      },
-      "history": {
-        "title": "📜 **Riwayat Referral**",
-        "empty": "Belum ada riwayat referral. Mulai undang teman!"
-      },
-      "rewards": {
-        "referrer": "Anda mendapat {amount} Kuota per undangan",
-        "referred": "Teman mendapat {amount} Kuota bonus"
-      },
-      "noReferrer": "Tidak ada referrer",
-      "success": "✅ Referral berhasil! Anda mendapat {amount} Kuota bonus!",
-      "referrerReward": "🎉 {name} menggunakan kode Anda! Anda mendapat {amount} Kuota!",
-      "error": {
-        "invalidCode": "❌ Kode referral tidak valid",
-        "selfReferral": "❌ Anda tidak bisa menggunakan kode referral sendiri",
-        "maxReached": "❌ Referrer ini sudah mencapai batas maksimal undangan",
-        "alreadyRegistered": "❌ Referral hanya berlaku untuk user baru"
-      }
+  "referral": {
+    "title": "🔗 **Program Referral**",
+    "yourCode": "Kode Anda",
+    "shareLink": "Bagikan Link",
+    "copied": "Disalin: {code}",
+    "shareLinkCopied": "Link berbagi disalin ke clipboard!",
+    "stats": {
+      "title": "📊 **Statistik Referral**",
+      "totalInvites": "Total Undangan",
+      "quotaEarned": "Kuota Diperoleh",
+      "maxLimit": "Batas Maksimal"
+    },
+    "history": {
+      "title": "📜 **Riwayat Referral**",
+      "empty": "Belum ada riwayat referral. Mulai undang teman!"
+    },
+    "rewards": {
+      "referrer": "Anda mendapat {amount} Kuota per undangan",
+      "referred": "Teman mendapat {amount} Kuota bonus"
+    },
+    "noReferrer": "Tidak ada referrer",
+    "success": "✅ Referral berhasil! Anda mendapat {amount} Kuota bonus!",
+    "referrerReward": "🎉 {name} menggunakan kode Anda! Anda mendapat {amount} Kuota!",
+    "error": {
+      "invalidCode": "❌ Kode referral tidak valid",
+      "selfReferral": "❌ Anda tidak bisa menggunakan kode referral sendiri",
+      "maxReached": "❌ Referrer ini sudah mencapai batas maksimal undangan",
+      "alreadyRegistered": "❌ Referral hanya berlaku untuk user baru"
     }
+  },
+  "maker": {
+    "title": "Auto Maker Video Musik",
+    "links": "Lagu",
+    "background": "Background",
+    "font": "Font",
+    "lyrics": "Lirik",
+    "preview": "Preview Suara",
+    "yes": "Aktif",
+    "no": "Tidak",
+    "pick": "Pilih aksi di bawah:",
+    "start_command": "🎵 Tekan tombol di bawah untuk memulai pembuatan video musik.",
+    "prompt_links": "📥 Kirim link musik (satu per baris). Format: `url_audio | url_lirik | judul` (hanya url_audio wajib)",
+    "ask_links": "Kirim link musik (satu per baris). Format: `url_audio | url_lirik | judul` (hanya url_audio wajib)",
+    "ask_bg": "Kirim foto yang akan dijadikan background video.",
+    "ask_font": "Kirim file font (.ttf atau .otf) untuk teks judul/lirik.",
+    "no_links": "Belum ada link playlist. Masukkan link terlebih dahulu.",
+    "creating": "Membuat {count} video segmen, mohon tunggu...",
+    "build_start": "⏳ Sedang membuat video segmen...",
+    "done": "✅ Selesai membuat {count} video segmen.",
+    "no_video": "Belum ada video untuk di-upload. Buat batch terlebih dahulu.",
+    "upload_start": "⏳ Sedang mengupload ke YouTube...",
+    "youtube_not_configured": "YouTube belum dikonfigurasi (YOUTUBE_ACCESS_TOKEN belum diisi di .env).",
+    "invalid_links": "Tidak ada link musik valid yang ditemukan.",
+    "links_saved": "✅ {count} link lagu tersimpan.",
+    "bg_saved": "✅ Background tersimpan.",
+    "font_saved": "✅ Font tersimpan.",
+    "send_photo": "Silakan kirim sebuah foto.",
+    "send_font": "Silakan kirim file font (.ttf atau .otf).",
+    "font_invalid": "File harus berupa font (.ttf atau .otf).",
+    "cancelled": "❌ Dibatalkan.",
+    "build_error": "❌ Error saat membuat video: {error}",
+    "upload_error": "❌ Error saat mengupload: {error}",
+    "invalid_format": "❌ Format tidak valid. {use_cmd}",
+    "link_received": "✅ Link diterima: {title}",
+    "song_downloading": "⬇️ Mengunduh audio dari {title}..."
+  },
+  "builder": {
+    "build_error": "❌ Error saat membuat video: {error}",
+    "upload_error": "❌ Error saat mengupload: {error}",
+    "upload_done": "✅ Upload selesai!",
+    "no_video": "Belum ada video untuk di-upload.",
+    "not_configured": "YouTube belum dikonfigurasi."
+  },
+  "adm": {
+    "logm": {
+      "title": "📋 Pemeliharaan Log",
+      "desc": "Atur auto zip dan hapus file log lama secara berkala.",
+      "status": "Status",
+      "enabled": "Aktif",
+      "disabled": "Nonaktif",
+      "enabled_now": "✅ Pemeliharaan log diaktifkan.",
+      "disabled_now": "❌ Pemeliharaan log dinonaktifkan.",
+      "interval": "Interval",
+      "maxage": "Maksimum Umur File",
+      "zip": "Zip Sebelum Hapus",
+      "yes": "Ya",
+      "no": "Tidak",
+      "files": "File Log",
+      "on": "Aktifkan",
+      "off": "Nonaktifkan",
+      "run_now": "Jalankan Sekarang",
+      "zip_now": "Zip Sekarang",
+      "clear_now": "Hapus Sekarang",
+      "running": "Sedang menjalankan...",
+      "run_done": "Selesai: {processed} diproses, {zipped} di-zip, {deleted} dihapus. Arsip: `{archive}`",
+      "zip_done": "✅ {count} file di-zip ke `{archive}`.",
+      "clear_done": "✅ {count} file log dihapus.",
+      "interval_set": "✅ Interval diatur ke {hours} jam.",
+      "maxage_set": "✅ Maksimum umur file diatur ke {hours} jam.",
+      "zip_on": "✅ Zip sebelum hapus diaktifkan.",
+      "zip_off": "❌ Zip sebelum hapus dinonaktifkan.",
+      "zip_toggled": "Pengaturan zip diubah.",
+      "use_cmd": "Gunakan perintah: `{cmd}`",
+      "usage_interval": "Penggunaan: `/logmaintenance interval <jam>` (contoh: 24)",
+      "usage_maxage": "Penggunaan: `/logmaintenance maxage <jam>` (contoh: 24)",
+      "usage_zip": "Penggunaan: `/logmaintenance zip on|off`",
+      "skipped_disabled": "Pemeliharaan log sedang nonaktif.",
+      "skipped_no_old_files": "Tidak ada file log yang lebih tua dari batas umur.",
+      "skipped_no_files": "Tidak ada file log untuk diproses.",
+      "close": "Tutup"
+    }
+  }
 }
