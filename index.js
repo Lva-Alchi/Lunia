@@ -1,12 +1,16 @@
-﻿//©ALCHI
+//©ALCHI
 const { logSystemError, logUserError } = require('./src/utils/logger');
+// Jangan exit langsung — log error dan biarkan bot tetap berjalan.
+// Setiap handler seharusnya sudah punya try/catch; jika tidak, error ini akan dicatat.
 process.on('uncaughtException', (err) => {
     logSystemError(err);
-    process.exit(1); 
+    // Tidak memanggil process.exit(1) agar bot tidak mati total.
+    // Error akan terbang ke bot.catch di bawah.
 });
 process.on('unhandledRejection', (reason) => {
     const err = reason instanceof Error ? reason : new Error(String(reason));
     logSystemError(err);
+    // Biarkan event loop tetap hidup.
 });
 
 require('dotenv').config();
@@ -16,6 +20,9 @@ const { Bot, InlineKeyboard } = require('grammy');
 const fs = require('fs');
 const path = require('path');
 const setupDevTools = require('./src/utils/devtools');
+const automaker = require('./commands/maker/automaker');
+const logmaintenance = require('./commands/admin/logmaintenance');
+const { start: startLogMaintenance, stop: stopLogMaintenance } = require('./src/lib/logMaintenance');
 const t = require('./src/utils/i18n');
 const { getAvailableLanguage } = require('./src/lib/function');
 const { getMissingGroups, buildJoinPrompt } = require('./src/utils/groupCheck');
@@ -104,7 +111,7 @@ bot.use(async (ctx, next) => {
             return await ctx.answerCallbackQuery({ text: t(activeLang, 'join_required'), show_alert: true });
         }
         return;
-    }
+        }
         if (ctx.message) {
             return await ctx.reply(pesanTolak, {
                 reply_markup: tombolMulai,
@@ -327,11 +334,13 @@ bot.catch((err) => {
     await connectDB();
     console.log(`\n🤖 Bot is running...`);
     await bot.start();
+    // Mulai background job pemeliharaan log (baca setting dari settings.json)
+    startLogMaintenance(bot);
 })().catch((err) => {
     console.error(`[STARTUP ERROR]`, err);
     logSystemError(err);
     process.exit(1);
 });
 
-process.once('SIGINT', () => bot.stop());
-process.once('SIGTERM', () => bot.stop());
+process.once('SIGINT', () => { stopLogMaintenance(); bot.stop(); });
+process.once('SIGTERM', () => { stopLogMaintenance(); bot.stop(); });
