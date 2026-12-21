@@ -3,3 +3,6 @@ node_modules/
 database.json
 .backup/
 agents.md
+AGENTS.md
+.polydev/
+!logs/A
