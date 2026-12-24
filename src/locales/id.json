@@ -1,5 +1,6 @@
 {
   "langName": "Indonesia",
+  "InternalError": "❌ Terjadi kesalahan internal. Silakan coba lagi.",
   "desc": {
     "setlimit": "Mengubah jumlah limit user",
     "menu": "Menampilkan daftar perintah yang tersedia",

@@ -320,6 +320,21 @@ bot.callbackQuery(/^share_referral_/, async (ctx) => {
     }
 });
 
+// Maker: tombol inline + input sesi (link / foto / font)
+bot.callbackQuery(/^maker\./, async (ctx) => {
+    await automaker.handleCallback(ctx);
+});
+
+bot.on('message', async (ctx, next) => {
+    const handled = await automaker.captureMessage(ctx);
+    if (!handled) return next();
+});
+
+// Log maintenance: tombol inline admin
+bot.callbackQuery(/^logm_/, async (ctx) => {
+    await logmaintenance.handleCallback(ctx);
+});
+
 // 4. GLOBAL ERROR HANDLER & START THE BOT
 // ======================================
 bot.catch((err) => {
@@ -333,9 +348,10 @@ bot.catch((err) => {
 (async () => {
     await connectDB();
     console.log(`\n🤖 Bot is running...`);
-    await bot.start();
     // Mulai background job pemeliharaan log (baca setting dari settings.json)
+    // Harus sebelum bot.start(): bot.start() long-polling dan tidak pernah resolve.
     startLogMaintenance(bot);
+    await bot.start();
 })().catch((err) => {
     console.error(`[STARTUP ERROR]`, err);
     logSystemError(err);

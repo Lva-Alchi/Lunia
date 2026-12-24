@@ -48,4 +48,4 @@ function parsePlaylist(text) {
     };
 }
 
-module.exports = { parsePlaylist, isUrl };
+module.exports = { parsePlaylist, isUrl, isSpotifyUrl, isYouTubeMusicUrl };

@@ -1,5 +1,6 @@
 {
   "langName": "English",
+  "InternalError": "❌ An internal error occurred. Please try again.",
   "desc": {
     "setlimit": "Change user limit amount",
     "menu": "Display available commands",

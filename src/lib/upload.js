@@ -27,7 +27,7 @@ async function uploadVideo(filePath, { title = 'Video Musik', description = '' }
     });
 
     // 1. Inisiasi sesi resumable -> dapatkan URL unggah dari header Location
-    const init = await fetch('https://upload.youtube.com/upload/videos?part=snippet,status', {
+    const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
         method: 'POST',
         headers: {
             Authorization: `Bearer ${token}`,
@@ -55,7 +55,8 @@ async function uploadVideo(filePath, { title = 'Video Musik', description = '' }
             'Content-Type': 'video/mp4',
             'Content-Length': String(size)
         },
-        body: fs.createReadStream(filePath)
+        body: fs.createReadStream(filePath),
+        duplex: 'half'
     });
 
     if (!put.ok) {

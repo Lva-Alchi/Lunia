@@ -4,9 +4,6 @@ const https = require('https');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { execFile } = require('child_process');
-const util = require('util');
-const execFilePromise = util.promisify(execFile);
 const { isSpotifyUrl, isYouTubeMusicUrl } = require('./playlist');
 
 const DOWNLOAD_DIR = path.join(process.cwd(), 'media', 'downloads');
@@ -109,7 +106,7 @@ function normalizeSongData(data, originalLink) {
         title: data.title || data.name || data.track || 'Unknown',
         artist: data.artist || data.artists || data.author || 'Unknown',
         audio: data.audio || data.url || data.download || data.stream || data.file || null,
-        thumbnail: data.thumbnail || data.cover || data.image || data.thumbnail || null,
+        thumbnail: data.thumbnail || data.cover || data.image || null,
         source: originalLink,
         duration: data.duration || data.lengthSeconds || null
     };
@@ -119,16 +116,22 @@ function normalizeSongData(data, originalLink) {
  * Download file audio dari URL ke direktori lokal.
  * Mengembalikan path file lokal.
  */
-async function downloadAudio(url, fileName) {
+async function downloadAudio(url, fileName, redirects = 3) {
     const dest = path.join(DOWNLOAD_DIR, fileName);
     return new Promise((resolve, reject) => {
         const u = new URL(url);
         const client = u.protocol === 'https:' ? https : http;
         const file = fs.createWriteStream(dest);
         client.get(url, (res) => {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                file.close();
+                try { fs.unlinkSync(dest); } catch (_) {}
+                if (redirects <= 0) return reject(new Error('Download gagal: terlalu banyak redirect'));
+                return resolve(downloadAudio(new URL(res.headers.location, url).toString(), fileName, redirects - 1));
+            }
             if (res.statusCode >= 400) {
                 file.close();
-                fs.unlinkSync(dest);
+                try { fs.unlinkSync(dest); } catch (_) {}
                 reject(new Error(`Download gagal: HTTP ${res.statusCode}`));
                 return;
             }
@@ -140,7 +143,7 @@ async function downloadAudio(url, fileName) {
             file.on('error', reject);
         }).on('error', (err) => {
             file.close();
-            fs.unlinkSync(dest, () => {});
+            try { fs.unlinkSync(dest); } catch (_) {}
             reject(err);
         });
     });
