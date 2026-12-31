@@ -1,6 +1,6 @@
-﻿//Â©ALCHI
+﻿// ©ALCHI
 const { logSystemError, logUserError } = require('./src/utils/logger');
-// Jangan exit langsung â€” log error dan biarkan bot tetap berjalan.
+// Jangan exit langsung — log error dan biarkan bot tetap berjalan.
 // Setiap handler seharusnya sudah punya try/catch; jika tidak, error ini akan dicatat.
 process.on('uncaughtException', (err) => {
     logSystemError(err);
@@ -103,7 +103,7 @@ bot.use(async (ctx, next) => {
     // Tolak user yang belum terdaftar
     if (!userData) {
         const pesanTolak = t(userLang, 'signFirst');
-        const tombolMulai = new InlineKeyboard().text('ðŸš€ Login / Sign-Up', 'btn_login');
+        const tombolMulai = new InlineKeyboard().text('🚀 Login / Sign-Up', 'btn_login');
         const missingGroups = await getMissingGroups(ctx, userId);
         if (missingGroups.length > 0) {
         const prompt = await buildJoinPrompt(ctx, missingGroups, activeLang);
@@ -153,10 +153,10 @@ setupDevTools(bot);
 const commandsPath = path.join(__dirname, 'commands');
 
 const categoryStyles = {
-    'general': 'ðŸŒ ð†ð„ðð„ð‘ð€ð‹ ðŸŒ',
-    'admin': 'ðŸ›¡ ð€ðƒðŒðˆðð’ ',
-    'user': 'ðŸ‘¤ ð”ð’ð„ð‘',
-    'games': 'ðŸŽ® ð†ð€ðŒð„ð’'
+    'general': '🌐 MENU UTAMA',
+    'admin': '🛡 ADMIN',
+    'user': '👤 USER',
+    'games': '🎮 GAMES'
 }; //Style ini akan dipakai juga pada tampilan menu bot
 
 function readAllCommandFiles(dir) {
@@ -183,7 +183,7 @@ function readAllCommandFiles(dir) {
     return files;
 }
 
-console.log('\n--- ðŸ“‚ STARTING COMMANDS SCAN ---');
+console.log('\n--- STARTING COMMANDS SCAN ---');
 const commandFiles = readAllCommandFiles(commandsPath);
 
 for (const filePath of commandFiles) {
@@ -212,13 +212,13 @@ for (const filePath of commandFiles) {
                         await ctx.reply(t(ctx.dbLang || 'en', 'InternalError'));
                     }
                 });
-                console.log(`âœ… Loaded: /${name} (Category: ${command.category || 'ðŸ“¦ Other'})`);
+                console.log(`Loaded: /${name} (Category: ${command.category || 'Other'})`);
             }
         } else {
-            console.log(`âš ï¸ Skipped: ${path.basename(filePath)} (Invalid Format)`);
+            console.log(`⚠️ Skipped: ${path.basename(filePath)} (Invalid Format)`);
         }
     } catch (err) {
-        console.error(`âŒ Failed to load: ${filePath}\nError:`, err.message);
+        console.error(`❌ Failed to load: ${filePath}\nError:`, err.message);
         logSystemError(err);
     }
 }
@@ -236,29 +236,29 @@ bot.callbackQuery('btn_login', async (ctx) => {
     }
 });
 
-bot.hears('ðŸ‘¤ Profile', async (ctx) => {
+bot.hears('👤 Profile', async (ctx) => {
     const profilCommand = bot.commandsList.get('profile');
     if (profilCommand) await profilCommand.execute(ctx);
 });
 
-bot.hears('ðŸ’³ Quota', async (ctx) => {
+bot.hears('💳 Quota', async (ctx) => {
     await ctx.reply(t(ctx.dbLang, 'remainingQuota', { quota: ctx.dbUser.limitQuota }), { parse_mode: 'Markdown' });
 });
 
-bot.hears('âŒ Close', async (ctx) => {
-    await ctx.reply('ðŸ›‘ Menu Closed', { reply_markup: { remove_keyboard: true } });
+bot.hears('❌ Close', async (ctx) => {
+    await ctx.reply('🛑 Menu Closed', { reply_markup: { remove_keyboard: true } });
 });
 
 bot.callbackQuery('action_lang_en', async (ctx) => {
     await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'en' });
-    await ctx.editMessageText('âœ… Language successfully changed to English!');
+    await ctx.editMessageText('✅ Language successfully changed to English!');
 });
 
 bot.callbackQuery('action_lang_id', async (ctx) => {
     await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'id' });
-    await ctx.editMessageText('âœ… Bahasa berhasil diubah ke Indonesia!');
+    await ctx.editMessageText('✅ Bahasa berhasil diubah ke Indonesia!');
 });
 
 bot.callbackQuery('action_tutup', async (ctx) => {
@@ -329,6 +329,14 @@ bot.callbackQuery(/^maker\./, async (ctx) => {
     await automaker.handleCallback(ctx);
 });
 
+// Menu v2: button-based navigation
+bot.callbackQuery(/^menu_/, async (ctx) => {
+    const menuCommand = bot.commandsList.get('menu');
+    if (menuCommand && menuCommand.handleCallback) {
+        await menuCommand.handleCallback(ctx);
+    }
+});
+
 bot.on('message', async (ctx, next) => {
     const handled = await automaker.captureMessage(ctx);
     if (!handled) return next();
@@ -356,7 +364,7 @@ bot.catch((err) => {
 
 (async () => {
     await connectDB();
-    console.log(`\nðŸ¤– Bot is running...`);
+    console.log(`\n🤖 Bot is running...`);
     // Mulai background job pemeliharaan log (baca setting dari settings.json)
     // Harus sebelum bot.start(): bot.start() long-polling dan tidak pernah resolve.
     startLogMaintenance(bot);

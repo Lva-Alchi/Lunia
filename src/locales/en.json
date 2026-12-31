@@ -65,6 +65,10 @@
   "join_btn": "📢 Join Group",
   "join_check_btn": "🔄 Check Status",
   "join_link_fail": "❗ Group link is unavailable. Contact the admin.",
+  "menu_main_title": "🌐 Main Menu",
+  "menu_category_title": "📁 {category}",
+  "btn_back": "⬅️ Back",
+  "btn_close": "❌ Close",
   "referral": {
     "title": "🔗 **Referral Program**",
     "yourCode": "Your Code",
