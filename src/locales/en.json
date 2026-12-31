@@ -18,7 +18,9 @@
     "profile": "Display user account data",
     "referral": "View your referral code and invite friends",
     "maker": "Create music videos from playlist links",
-    "logmaintenance": "Configure auto zip & delete old log files"
+    "logmaintenance": "Configure auto zip & delete old log files",
+    "emailbackup": "Send log & database backups to email",
+    "backup": "Database backup & send files to email"
   },
   "games": {
     "slot": {
@@ -172,7 +174,52 @@
       "skipped_disabled": "Log maintenance is disabled.",
       "skipped_no_old_files": "No log files older than the age limit.",
       "skipped_no_files": "No log files to process.",
-      "close": "Close"
+      "close": "Close",
+      "sendmail": "Send via Email",
+      "usage_sendmail": "Usage: `/logmaintenance sendmail <email> [selection]` (selection: `1`, `1,3`, `1...5`, `all`)",
+      "sendmail_fail_no_files": "❌ No log files to send.",
+      "sendmail_fail_invalid_email": "❌ Invalid email: {email}",
+      "sendmail_fail": "❌ Failed to send email: {error}"
+    },
+    "bk": {
+      "title": "🗃 Database Backup",
+      "desc": "Create periodic database snapshots & send backup files to email.",
+      "status": "Status",
+      "enabled": "Active",
+      "disabled": "Inactive",
+      "enabled_now": "✅ Database backup enabled.",
+      "disabled_now": "❌ Database backup disabled.",
+      "interval": "Interval",
+      "maxage": "Max Backup Age",
+      "zip": "Zip Before Delete",
+      "yes": "Yes",
+      "no": "No",
+      "files": "Backup Files",
+      "on": "Enable",
+      "off": "Disable",
+      "run_now": "Run Now",
+      "snapshot_now": "Snapshot Now",
+      "sendmail": "Send via Email",
+      "running": "Running...",
+      "run_done": "Done: {processed} snapshot created, {zipped} zipped, {deleted} deleted. Archive: `{archive}`",
+      "snapshot_done": "✅ Snapshot created: `{file}`",
+      "no_db": "❌ Database not found.",
+      "use_cmd": "Use command: `{cmd}`",
+      "usage_interval": "Usage: `/backup interval <hours>` (example: 24)",
+      "usage_maxage": "Usage: `/backup maxage <hours>` (example: 168)",
+      "usage_zip": "Usage: `/backup zip on|off`",
+      "usage_sendmail": "Usage: `/backup sendmail <email> [selection]` (selection: `1`, `1,3`, `1...5`, `all`)",
+      "skipped_disabled": "Backup is disabled.",
+      "close": "Close",
+      "sendmail_fail_invalid_email": "❌ Invalid email: {email}",
+      "sendmail_fail_no_files": "❌ No backup files to send.",
+      "sendmail_fail": "❌ Failed to send email: {error}"
+    },
+    "common": {
+      "sendmail_ok": "✅ {count} file(s) sent as attachment to `{email}`.",
+      "sendmail_fail_no_files": "❌ No files to send.",
+      "sendmail_fail_invalid_email": "❌ Invalid email: {email}",
+      "sendmail_fail": "❌ Failed to send email: {error}"
     }
   }
 }

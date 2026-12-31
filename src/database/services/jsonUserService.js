@@ -14,8 +14,9 @@ function readDB() {
         const data = fs.readFileSync(DB_PATH, 'utf8');
         return JSON.parse(data);
     } catch (error) {
+        if (error.code === 'ENOENT') return { users: [] };
         console.error('[JSONService] Error reading database:', error.message);
-        return { users: [] };
+        throw error;
     }
 }
 
@@ -122,7 +123,6 @@ class JSONUserService {
      */
     async createUser(telegramId, username, language = 'en', referralCode = null) {
         try {
-            const db = readDB();
             let referredBy = null;
             let referrerReward = 0;
             let referredReward = 0;
@@ -132,6 +132,12 @@ class JSONUserService {
                 checkCustomIdExists,
                 checkReferralCodeExists
             );
+
+            const db = readDB();
+            const existingUser = db.users.find(user => user.telegramId === telegramId.toString());
+            if (existingUser) {
+                return { newUser: existingUser, referrerReward: 0, referredReward: 0 };
+            }
 
             // Process referral if provided
             if (referralCode) {
@@ -218,6 +224,28 @@ class JSONUserService {
             return db.users[userIndex];
         } catch (error) {
             console.error('[JSONService] Error updating user:', error.message);
+            throw error;
+        }
+    }
+
+    async changeQuota(telegramId, amount) {
+        try {
+            if (!Number.isFinite(amount)) {
+                throw new TypeError('Quota change must be a finite number');
+            }
+
+            const db = readDB();
+            const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
+            if (userIndex === -1) return null;
+
+            const limitQuota = (Number(db.users[userIndex].limitQuota) || 0) + amount;
+            if (limitQuota < 0) return null;
+
+            db.users[userIndex] = { ...db.users[userIndex], limitQuota };
+            writeDB(db);
+            return db.users[userIndex];
+        } catch (error) {
+            console.error('[JSONService] Error changing user quota:', error.message);
             throw error;
         }
     }

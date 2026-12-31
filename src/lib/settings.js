@@ -9,6 +9,12 @@ const DEFAULTS = {
         intervalHours: 24,
         maxAgeHours: 24,
         zipBeforeDelete: true
+    },
+    backup: {
+        enabled: false,
+        intervalHours: 24,
+        maxAgeHours: 168,
+        zipBeforeDelete: true
     }
 };
 
@@ -43,6 +49,9 @@ function mergeDefaults(data) {
     if (data && data.logMaintenance && typeof data.logMaintenance === 'object') {
         result.logMaintenance = { ...DEFAULTS.logMaintenance, ...data.logMaintenance };
     }
+    if (data && data.backup && typeof data.backup === 'object') {
+        result.backup = { ...DEFAULTS.backup, ...data.backup };
+    }
     return result;
 }
 
@@ -56,11 +65,23 @@ function updateLogMaintenance(patch) {
     return writeSettings(settings) ? settings.logMaintenance : null;
 }
 
+function getBackup() {
+    return readSettings().backup;
+}
+
+function updateBackup(patch) {
+    const settings = readSettings();
+    settings.backup = { ...settings.backup, ...patch };
+    return writeSettings(settings) ? settings.backup : null;
+}
+
 module.exports = {
     readSettings,
     writeSettings,
     getLogMaintenance,
     updateLogMaintenance,
+    getBackup,
+    updateBackup,
     SETTINGS_PATH,
     DEFAULTS
 };

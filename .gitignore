@@ -2,6 +2,8 @@ node_modules/
 .env
 database.json
 .backup/
+backups/
+.tmp-send/
 agents.md
 AGENTS.md
 .polydev/

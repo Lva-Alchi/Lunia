@@ -18,7 +18,9 @@
     "profile": "Menampilkan data akun pengguna",
     "referral": "Lihat kode referral dan undang teman",
     "maker": "Membuat video musik dari playlist link",
-    "logmaintenance": "Atur auto zip & hapus file log lama"
+    "logmaintenance": "Atur auto zip & hapus file log lama",
+    "emailbackup": "Kirim backup log & database ke email",
+    "backup": "Backup database & kirim file ke email"
   },
   "games": {
     "slot": {
@@ -172,7 +174,52 @@
       "skipped_disabled": "Pemeliharaan log sedang nonaktif.",
       "skipped_no_old_files": "Tidak ada file log yang lebih tua dari batas umur.",
       "skipped_no_files": "Tidak ada file log untuk diproses.",
-      "close": "Tutup"
+      "close": "Tutup",
+      "sendmail": "Kirim via Email",
+      "usage_sendmail": "Penggunaan: `/logmaintenance sendmail <email> [seleksi]` (seleksi: `1`, `1,3`, `1...5`, `all`)",
+      "sendmail_fail_no_files": "❌ Tidak ada file log untuk dikirim.",
+      "sendmail_fail_invalid_email": "❌ Email tidak valid: {email}",
+      "sendmail_fail": "❌ Gagal kirim email: {error}"
+    },
+    "bk": {
+      "title": "🗃 Backup Database",
+      "desc": "Buat snapshot database berkala & kirim file backup ke email.",
+      "status": "Status",
+      "enabled": "Aktif",
+      "disabled": "Nonaktif",
+      "enabled_now": "✅ Backup database diaktifkan.",
+      "disabled_now": "❌ Backup database dinonaktifkan.",
+      "interval": "Interval",
+      "maxage": "Maksimum Umur Backup",
+      "zip": "Zip Sebelum Hapus",
+      "yes": "Ya",
+      "no": "Tidak",
+      "files": "File Backup",
+      "on": "Aktifkan",
+      "off": "Nonaktifkan",
+      "run_now": "Jalankan Sekarang",
+      "snapshot_now": "Snapshot Sekarang",
+      "sendmail": "Kirim via Email",
+      "running": "Sedang menjalankan...",
+      "run_done": "Selesai: {processed} snapshot dibuat, {zipped} di-zip, {deleted} dihapus. Arsip: `{archive}`",
+      "snapshot_done": "✅ Snapshot dibuat: `{file}`",
+      "no_db": "❌ Database tidak ditemukan.",
+      "use_cmd": "Gunakan perintah: `{cmd}`",
+      "usage_interval": "Penggunaan: `/backup interval <jam>` (contoh: 24)",
+      "usage_maxage": "Penggunaan: `/backup maxage <jam>` (contoh: 168)",
+      "usage_zip": "Penggunaan: `/backup zip on|off`",
+      "usage_sendmail": "Penggunaan: `/backup sendmail <email> [seleksi]` (seleksi: `1`, `1,3`, `1...5`, `all`)",
+      "skipped_disabled": "Backup sedang nonaktif.",
+      "close": "Tutup",
+      "sendmail_fail_invalid_email": "❌ Email tidak valid: {email}",
+      "sendmail_fail_no_files": "❌ Tidak ada file backup untuk dikirim.",
+      "sendmail_fail": "❌ Gagal kirim email: {error}"
+    },
+    "common": {
+      "sendmail_ok": "✅ {count} file terkirim sebagai lampiran ke `{email}`.",
+      "sendmail_fail_no_files": "❌ Tidak ada file untuk dikirim.",
+      "sendmail_fail_invalid_email": "❌ Email tidak valid: {email}",
+      "sendmail_fail": "❌ Gagal kirim email: {error}"
     }
   }
 }

@@ -2,6 +2,7 @@ const { InlineKeyboard } = require('grammy');
 const t = require('../../src/utils/i18n');
 const { getLogMaintenance, updateLogMaintenance } = require('../../src/lib/settings');
 const { start: startMaintenance, stop: stopMaintenance, runOnce, zipNow, clearNow, listLogFiles } = require('../../src/lib/logMaintenance');
+const { sendMailZip } = require('../../src/lib/sendmail');
 
 const LOGS_DIR = require('../../src/lib/logMaintenance').LOGS_DIR;
 
@@ -31,6 +32,8 @@ function menuKeyboard(cfg, lang) {
         .text(`📦 ${t(lang, 'adm.logm.zip_now')}`, 'logm_zipnow')
         .row()
         .text(`🗑 ${t(lang, 'adm.logm.clear_now')}`, 'logm_clearnow')
+        .row()
+        .text(`✉️ ${t(lang, 'adm.logm.sendmail')}`, 'logm_sendmail')
         .row()
         .text(`❌ ${t(lang, 'adm.logm.close')}`, 'logm_close');
 }
@@ -119,6 +122,19 @@ module.exports = {
                 }),
                 { parse_mode: 'Markdown' }
             );
+        }
+        if (sub === 'sendmail') {
+            const email = (args[2] || '').trim();
+            if (!email) {
+                return ctx.reply(t(ctx.dbLang, 'adm.logm.usage_sendmail'), { parse_mode: 'Markdown' });
+            }
+            const selection = args.slice(3).join(' ') || 'all';
+            const result = await sendMailZip(email, listLogFiles(), selection, 'log');
+            if (result.ok) {
+                return ctx.reply(t(ctx.dbLang, 'adm.common.sendmail_ok', { count: result.count, email }), { parse_mode: 'Markdown' });
+            }
+            const params = result.error === 'fail' ? { error: result.detail } : { email };
+            return ctx.reply(t(ctx.dbLang, 'adm.logm.sendmail_fail_' + result.error, params), { parse_mode: 'Markdown' });
         }
 
         // Tampilan default: menu inline
@@ -224,6 +240,11 @@ module.exports = {
                 );
             }
             return;
+        }
+
+        if (data === 'logm_sendmail') {
+            await ctx.answerCallbackQuery();
+            return ctx.reply(t(ctx.dbLang, 'adm.logm.use_cmd', { cmd: '/logmaintenance sendmail <email> [seleksi]' }), { parse_mode: 'Markdown' });
         }
 
         if (data === 'logm_setinterval' || data === 'logm_setmaxage') {

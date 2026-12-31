@@ -1,6 +1,6 @@
-//©ALCHI
+﻿//Â©ALCHI
 const { logSystemError, logUserError } = require('./src/utils/logger');
-// Jangan exit langsung — log error dan biarkan bot tetap berjalan.
+// Jangan exit langsung â€” log error dan biarkan bot tetap berjalan.
 // Setiap handler seharusnya sudah punya try/catch; jika tidak, error ini akan dicatat.
 process.on('uncaughtException', (err) => {
     logSystemError(err);
@@ -23,6 +23,8 @@ const setupDevTools = require('./src/utils/devtools');
 const automaker = require('./commands/maker/automaker');
 const logmaintenance = require('./commands/admin/logmaintenance');
 const { start: startLogMaintenance, stop: stopLogMaintenance } = require('./src/lib/logMaintenance');
+const { start: startBackupJob, stop: stopBackupJob } = require('./src/lib/backup');
+const backupCmd = require('./commands/admin/backup');
 const t = require('./src/utils/i18n');
 const { getAvailableLanguage } = require('./src/lib/function');
 const { getMissingGroups, buildJoinPrompt } = require('./src/utils/groupCheck');
@@ -91,6 +93,8 @@ bot.use(async (ctx, next) => {
         return next();
     }
 
+    if ((callbackData.startsWith('logm_') || callbackData.startsWith('bk_')) && isAdminId(userId)) return next();
+
     // Admin/dev: command admin-only bebas gate join (penegakan admin-only ada di handler command)
     const invokedName = tks.startsWith('/') ? tks.slice(1).trim().split(/\s+/)[0].split('@')[0] : '';
     const invokedCmd = invokedName ? ctx.commandsList.get(invokedName) : null;
@@ -99,7 +103,7 @@ bot.use(async (ctx, next) => {
     // Tolak user yang belum terdaftar
     if (!userData) {
         const pesanTolak = t(userLang, 'signFirst');
-        const tombolMulai = new InlineKeyboard().text('🚀 Login / Sign-Up', 'btn_login');
+        const tombolMulai = new InlineKeyboard().text('ðŸš€ Login / Sign-Up', 'btn_login');
         const missingGroups = await getMissingGroups(ctx, userId);
         if (missingGroups.length > 0) {
         const prompt = await buildJoinPrompt(ctx, missingGroups, activeLang);
@@ -149,10 +153,10 @@ setupDevTools(bot);
 const commandsPath = path.join(__dirname, 'commands');
 
 const categoryStyles = {
-    'general': '🌐 𝐆𝐄𝐍𝐄𝐑𝐀𝐋 🌐',
-    'admin': '🛡 𝐀𝐃𝐌𝐈𝐍𝐒 ',
-    'user': '👤 𝐔𝐒𝐄𝐑',
-    'games': '🎮 𝐆𝐀𝐌𝐄𝐒'
+    'general': 'ðŸŒ ð†ð„ðð„ð‘ð€ð‹ ðŸŒ',
+    'admin': 'ðŸ›¡ ð€ðƒðŒðˆðð’ ',
+    'user': 'ðŸ‘¤ ð”ð’ð„ð‘',
+    'games': 'ðŸŽ® ð†ð€ðŒð„ð’'
 }; //Style ini akan dipakai juga pada tampilan menu bot
 
 function readAllCommandFiles(dir) {
@@ -179,7 +183,7 @@ function readAllCommandFiles(dir) {
     return files;
 }
 
-console.log('\n--- 📂 STARTING COMMANDS SCAN ---');
+console.log('\n--- ðŸ“‚ STARTING COMMANDS SCAN ---');
 const commandFiles = readAllCommandFiles(commandsPath);
 
 for (const filePath of commandFiles) {
@@ -208,13 +212,13 @@ for (const filePath of commandFiles) {
                         await ctx.reply(t(ctx.dbLang || 'en', 'InternalError'));
                     }
                 });
-                console.log(`✅ Loaded: /${name} (Category: ${command.category || '📦 Other'})`);
+                console.log(`âœ… Loaded: /${name} (Category: ${command.category || 'ðŸ“¦ Other'})`);
             }
         } else {
-            console.log(`⚠️ Skipped: ${path.basename(filePath)} (Invalid Format)`);
+            console.log(`âš ï¸ Skipped: ${path.basename(filePath)} (Invalid Format)`);
         }
     } catch (err) {
-        console.error(`❌ Failed to load: ${filePath}\nError:`, err.message);
+        console.error(`âŒ Failed to load: ${filePath}\nError:`, err.message);
         logSystemError(err);
     }
 }
@@ -232,29 +236,29 @@ bot.callbackQuery('btn_login', async (ctx) => {
     }
 });
 
-bot.hears('👤 Profile', async (ctx) => {
+bot.hears('ðŸ‘¤ Profile', async (ctx) => {
     const profilCommand = bot.commandsList.get('profile');
     if (profilCommand) await profilCommand.execute(ctx);
 });
 
-bot.hears('💳 Quota', async (ctx) => {
+bot.hears('ðŸ’³ Quota', async (ctx) => {
     await ctx.reply(t(ctx.dbLang, 'remainingQuota', { quota: ctx.dbUser.limitQuota }), { parse_mode: 'Markdown' });
 });
 
-bot.hears('❌ Close', async (ctx) => {
-    await ctx.reply('🛑 Menu Closed', { reply_markup: { remove_keyboard: true } });
+bot.hears('âŒ Close', async (ctx) => {
+    await ctx.reply('ðŸ›‘ Menu Closed', { reply_markup: { remove_keyboard: true } });
 });
 
 bot.callbackQuery('action_lang_en', async (ctx) => {
     await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'en' });
-    await ctx.editMessageText('✅ Language successfully changed to English!');
+    await ctx.editMessageText('âœ… Language successfully changed to English!');
 });
 
 bot.callbackQuery('action_lang_id', async (ctx) => {
     await ctx.answerCallbackQuery(); 
     await userService.updateUser(ctx.from.id, { language: 'id' });
-    await ctx.editMessageText('✅ Bahasa berhasil diubah ke Indonesia!');
+    await ctx.editMessageText('âœ… Bahasa berhasil diubah ke Indonesia!');
 });
 
 bot.callbackQuery('action_tutup', async (ctx) => {
@@ -335,6 +339,11 @@ bot.callbackQuery(/^logm_/, async (ctx) => {
     await logmaintenance.handleCallback(ctx);
 });
 
+// Backup database: tombol inline admin
+bot.callbackQuery(/^bk_/, async (ctx) => {
+    await backupCmd.handleCallback(ctx);
+});
+
 // 4. GLOBAL ERROR HANDLER & START THE BOT
 // ======================================
 bot.catch((err) => {
@@ -347,10 +356,11 @@ bot.catch((err) => {
 
 (async () => {
     await connectDB();
-    console.log(`\n🤖 Bot is running...`);
+    console.log(`\nðŸ¤– Bot is running...`);
     // Mulai background job pemeliharaan log (baca setting dari settings.json)
     // Harus sebelum bot.start(): bot.start() long-polling dan tidak pernah resolve.
     startLogMaintenance(bot);
+    startBackupJob(bot);
     await bot.start();
 })().catch((err) => {
     console.error(`[STARTUP ERROR]`, err);
@@ -358,5 +368,5 @@ bot.catch((err) => {
     process.exit(1);
 });
 
-process.once('SIGINT', () => { stopLogMaintenance(); bot.stop(); });
-process.once('SIGTERM', () => { stopLogMaintenance(); bot.stop(); });
+process.once('SIGINT', () => { stopLogMaintenance(); stopBackupJob(); bot.stop(); });
+process.once('SIGTERM', () => { stopLogMaintenance(); stopBackupJob(); bot.stop(); });

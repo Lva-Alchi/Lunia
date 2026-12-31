@@ -11,13 +11,12 @@ module.exports = {
     showInMenu: true,
     async execute(ctx) {
         const user = ctx.dbUser;
-
-        if (user.limitQuota < 1) {
+        const chargedUser = await userService.changeQuota(user.telegramId, -1);
+        if (!chargedUser) {
             return await ctx.reply(t(ctx.dbLang, 'insufficient'));
         }
 
-        let currentQuota = user.limitQuota - 1;
-        await userService.updateUser(user.telegramId, { limitQuota: currentQuota });
+        let currentQuota = chargedUser.limitQuota;
 
         const firstChat = await ctx.reply('🎰 *CASINO ROYALE* 🎰\n\nInserting coin...', { parse_mode: "Markdown" });
 
@@ -82,8 +81,8 @@ module.exports = {
         }
 
         if (hadiah > 0) {
-            currentQuota += hadiah;
-            await userService.updateUser(user.telegramId, { limitQuota: currentQuota });
+            const rewardedUser = await userService.changeQuota(user.telegramId, hadiah);
+            currentQuota = rewardedUser.limitQuota;
         }
 
         let teksHasil = `🎰 **CASINO ROYAL** 🎰\n\n`;

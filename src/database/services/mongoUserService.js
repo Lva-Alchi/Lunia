@@ -104,6 +104,11 @@ class MongoUserService {
                     checkReferralCodeExists
                 );
 
+            const existingUser = await User.findOne({ telegramId: telegramId.toString() });
+            if (existingUser) {
+                return { newUser: existingUser, referrerReward: 0, referredReward: 0 };
+            }
+
             // Process referral if provided
             if (referralCode) {
                     const referrer = await User.findOne({ referralCode: referralCode });
@@ -182,6 +187,26 @@ class MongoUserService {
             );
         } catch (error) {
             console.error('[MongoService] Error updating user:', error.message);
+            throw error;
+        }
+    }
+
+    async changeQuota(telegramId, amount) {
+        try {
+            if (!Number.isFinite(amount)) {
+                throw new TypeError('Quota change must be a finite number');
+            }
+
+            const filter = { telegramId: telegramId.toString() };
+            if (amount < 0) filter.limitQuota = { $gte: -amount };
+
+            return await User.findOneAndUpdate(
+                filter,
+                { $inc: { limitQuota: amount } },
+                { new: true }
+            );
+        } catch (error) {
+            console.error('[MongoService] Error changing user quota:', error.message);
             throw error;
         }
     }
