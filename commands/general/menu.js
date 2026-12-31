@@ -1,5 +1,6 @@
 const { InlineKeyboard } = require('grammy');
 const t = require('../../src/utils/i18n');
+const { isAdminId } = require('../../src/utils/admin');
 
 module.exports = {
     name: 'menu',
@@ -11,9 +12,9 @@ module.exports = {
 };
         
 async function sendMainMenu(ctx) {
-    const adminIds = (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
-    const isAdmin = adminIds.includes(String(ctx.from.id));
-    const unique = new Set(ctx.commandsList.values());
+    const isAdmin = isAdminId(ctx.from.id);
+    const commandsList = ctx.commandsList || new Map();
+    const unique = new Set(commandsList.values());
     const categories = {};
 
     for (const cmd of unique) {
@@ -37,9 +38,9 @@ async function sendMainMenu(ctx) {
 }
 
 async function sendCategoryMenu(ctx, category) {
-    const adminIds = (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean);
-    const isAdmin = adminIds.includes(String(ctx.from.id));
-    const unique = new Set(ctx.commandsList.values());
+    const isAdmin = isAdminId(ctx.from.id);
+    const commandsList = ctx.commandsList || new Map();
+    const unique = new Set(commandsList.values());
     const commands = [];
 
     for (const cmd of unique) {
@@ -60,7 +61,12 @@ async function sendCategoryMenu(ctx, category) {
     keyboard.text(t(ctx.dbLang, 'btn_close'), 'menu_close');
 
     const text = t(ctx.dbLang, 'menu_category_title', { category }) || `📁 ${category}`;
-    await ctx.editMessageText(text, { reply_markup: keyboard });
+    try {
+        await ctx.editMessageText(text, { reply_markup: keyboard });
+    } catch (err) {
+        // Tombol basi / pesan sudah dihapus -> kirim pesan baru dengan keyboard
+        await ctx.reply(text, { reply_markup: keyboard });
+    }
 }
 
 module.exports.handleCallback = async (ctx) => {
@@ -76,7 +82,8 @@ module.exports.handleCallback = async (ctx) => {
         await sendCategoryMenu(ctx, category);
     } else if (data.startsWith('menu_cmd_')) {
         const cmdName = data.slice(9);
-        const cmd = ctx.commandsList.get(cmdName);
+        const commandsList = ctx.commandsList || new Map();
+        const cmd = commandsList.get(cmdName);
         if (cmd) {
             await cmd.execute(ctx);
         }

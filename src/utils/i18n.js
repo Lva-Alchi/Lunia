@@ -19,6 +19,14 @@ function loadLocales() {
 
 loadLocales();
 
+// Daftar bahasa yang ter-load (dari cache memori, tanpa baca ulang disk)
+function getAvailableLanguages() {
+    return Object.keys(locales).map(code => ({
+        code,
+        name: locales[code].langName || code.toUpperCase()
+    }));
+}
+
 function translate(langCode, key, params = {}) {
     
     const resolvePath = (obj, path) => {
@@ -42,3 +50,4 @@ function translate(langCode, key, params = {}) {
 }
 
 module.exports = translate;
+module.exports.getAvailableLanguages = getAvailableLanguages;

@@ -28,18 +28,13 @@ const backupCmd = require('./commands/admin/backup');
 const t = require('./src/utils/i18n');
 const { getAvailableLanguage } = require('./src/lib/function');
 const { getMissingGroups, buildJoinPrompt } = require('./src/utils/groupCheck');
-
+const { isAdminId } = require('./src/utils/admin');
 const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
 if (!token) {
     throw new Error("TELEGRAM_BOT_TOKEN tidak ditemukan! periksa file .env");
 }
 if (token.includes('>') || token.includes('<')) {
     throw new Error("TELEGRAM_BOT_TOKEN masih menggunakan placeholder!");
-}
-
-// Admin/dev bot (ADMIN_IDS di .env, dipisah koma)
-function isAdminId(id) {
-    return (process.env.ADMIN_IDS || '').split(',').map(s => s.trim()).filter(Boolean).includes(String(id));
 }
 
 const bot = new Bot(token);

@@ -12,7 +12,8 @@ module.exports = {
         const tempLang = ctx.dbLang;
         
         // Extract referral code from deep link payload (/start <referralCode>)
-        const args = ctx.message.text.split(' ').slice(1);
+        // Guard: via tombol menu, context callback-only (ctx.message undefined)
+        const args = (ctx.message?.text || '').split(' ').slice(1);
         const referralCode = args[0] || null;
 
         let userData = await userService.getUser(userId);

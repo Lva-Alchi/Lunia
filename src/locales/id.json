@@ -1,6 +1,7 @@
 {
   "langName": "Indonesia",
   "InternalError": "❌ Terjadi kesalahan internal. Silakan coba lagi.",
+  "userNotFound": "User tidak ditemukan. Gunakan /login untuk mendaftar dulu.",
   "desc": {
     "setlimit": "Mengubah jumlah limit user",
     "menu": "Menampilkan daftar perintah yang tersedia",

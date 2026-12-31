@@ -1,6 +1,7 @@
 const { exec } = require('child_process');
 const util = require('util');
 const execPromise = util.promisify(exec);
+const { isAdminId } = require('../../src/utils/admin');
 const t = require('../../src/utils/i18n');
 
 module.exports = {
@@ -9,8 +10,7 @@ module.exports = {
     adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
-        const adminIds = process.env.ADMIN_IDS.split(',');
-        if (!adminIds.includes(ctx.from.id.toString())) return ctx.reply(t(ctx.dbLang, 'access_denied'));
+        if (!isAdminId(ctx.from.id)) return ctx.reply(t(ctx.dbLang, 'access_denied'));
 
         const textParts = ctx.message.text.split(' ');
         const pkgName = textParts[1];

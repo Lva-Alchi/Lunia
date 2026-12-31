@@ -10,13 +10,18 @@ module.exports = {
         const user = ctx.dbUser;
         const userId = ctx.from.id;
         
+        // Guard: user not found in DB (should not happen after middleware, but defensive)
+        if (!user) {
+            return await ctx.reply(t(ctx.dbLang || 'en', 'userNotFound'), { parse_mode: 'Markdown' });
+        }
+
         // Get referral stats
         const referralStats = await userService.getReferralStats(userId);
         
         let pesan = `👤 **USER PROFILE**\n\n` +
                       `🆔 System ID: \`${user.customId}\`\n` +
                       `🪪 Telegram ID: \`${userId}\`\n` +
-                      `🗣 Language : *${user.language.toUpperCase()}*\n` +
+                      `🗣 Language : *${(user.language || 'EN').toUpperCase()}*\n` +
                       `🔋 Quota: *${user.limitQuota}*`;
         
         // Add referral info if available

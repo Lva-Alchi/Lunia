@@ -43,13 +43,13 @@ module.exports = {
         } else {
             // Handle db failure or unregistered user
             const userLangCode = ctx.from.language_code?.toLowerCase();
-            const isCodeAvailable = available.some(lang => lang.code === userLangCode);
+            const isCodeAvailable = available.some(l => l.code === userLangCode);
             
             // Fallback to user's system lang or English
             if (userLangCode && isCodeAvailable) {
-                return ctx.reply(t(userLangCode, 'access_denied'));
+                return ctx.reply(t(userLangCode, 'userNotFound'));
             } else {
-                return ctx.reply(t('en', 'access_denied'));
+                return ctx.reply(t('en', 'userNotFound'));
             }
         }
     }

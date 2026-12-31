@@ -1,5 +1,4 @@
-const fs = require('fs');
-const path = require('path');
+const { getAvailableLanguages } = require('../utils/i18n');
 const fontMaps = {
     bold: {
         'a': '𝐚', 'b': '𝐛', 'c': '𝐜', 'd': '𝐝', 'e': '𝐞', 'f': '𝐟', 'g': '𝐠', 'h': '𝐡', 'i': '𝐢', 'j': '𝐣', 'k': '𝐤', 'l': '𝐥', 'm': '𝐦', 'n': '𝐧', 'o': '𝐨', 'p': '𝐩', 'q': '𝐪', 'r': '𝐫', 's': '𝐬', 't': '𝐭', 'u': '𝐮', 'v': '𝐯', 'w': '𝐰', 'x': '𝐱', 'y': '𝐲', 'z': '𝐳',
@@ -56,33 +55,9 @@ function fontStyle(text, style = 'bold') {
  * @param {string} localesDir - Path to locales folder (default: './locales').
  * @returns {Array<{code: string, name: string}>} List of available languages.
  */
-function getAvailableLanguage(localesDir = '../locales') {
-    const availableLanguage = [];
-    const dirPath = path.resolve(__dirname, localesDir); // Get absolute path
-
-    try {
-        const files = fs.readdirSync(dirPath); // Read directory
-
-        for (const file of files) {
-            if (file.endsWith('.json')) { // Process JSON files only
-                const langCode = file.replace('.json', ''); // Extract code (e.g., 'en')
-                
-                const filePath = path.join(dirPath, file);
-                const fileContent = fs.readFileSync(filePath, 'utf-8');
-                const parsedLocale = JSON.parse(fileContent); // Parse JSON
-
-                // Add to list with fallback name
-                availableLanguage.push({
-                    code: langCode,
-                    name: parsedLocale.langName || langCode.toUpperCase()
-                });
-            }
-        }
-    } catch (error) {
-        console.error(`[i18n Error] Failed to read locales:`, error.message); // Handle errors
-    }
-
-    return availableLanguage;
+function getAvailableLanguage() {
+    // Dari cache memori i18n (file locale diparse sekali saat boot) — audit finding 8
+    return getAvailableLanguages();
 }
 
 module.exports = {

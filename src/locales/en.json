@@ -1,6 +1,7 @@
 {
   "langName": "English",
   "InternalError": "❌ An internal error occurred. Please try again.",
+  "userNotFound": "User not found. Please use /login to register first.",
   "desc": {
     "setlimit": "Change user limit amount",
     "menu": "Display available commands",

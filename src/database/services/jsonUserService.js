@@ -29,6 +29,15 @@ function writeDB(data) {
     }
 }
 
+// Antrian tulis: semua operasi baca-modifikasi-tulis disequransikan
+// agar dua operasi konkuren tidak saling menimpa (stale copy menang).
+let writeQueue = Promise.resolve();
+function withLock(task) {
+    const run = writeQueue.then(task, task); // lanjut walau tugas sebelumnya gagal
+    writeQueue = run.catch(() => {});          // jaga antrean tetap hidup
+    return run;
+}
+
 /**
  * Check if customId exists in database
  * @param {string} customId - Custom ID to check
@@ -210,44 +219,50 @@ class JSONUserService {
      * @returns {Promise<Object|null>} The updated user object, or null if the user does not exist.
      */
     async updateUser(telegramId, updateData) {
-        try {
-            const db = readDB();
-            const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
+        return withLock(async () => {
+            try {
+                const db = readDB();
+                const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
             
-            if (userIndex === -1) {
-                return null;
+                if (userIndex === -1) {
+                    return null;
+                }
+
+                db.users[userIndex] = { ...db.users[userIndex], ...updateData };
+                writeDB(db);
+
+                return db.users[userIndex];
+            } catch (error) {
+                console.error('[JSONService] Error updating user:', error.message);
+                throw error;
             }
-
-            db.users[userIndex] = { ...db.users[userIndex], ...updateData };
-            writeDB(db);
-
-            return db.users[userIndex];
-        } catch (error) {
-            console.error('[JSONService] Error updating user:', error.message);
-            throw error;
-        }
+        });
     }
 
     async changeQuota(telegramId, amount) {
-        try {
-            if (!Number.isFinite(amount)) {
-                throw new TypeError('Quota change must be a finite number');
+        // Lock: serialize the whole read-modify-write window so two concurrent
+        // spends of the last quota can't both succeed.
+        return withLock(async () => {
+            try {
+                if (!Number.isFinite(amount)) {
+                    throw new TypeError('Quota change must be a finite number');
+                }
+
+                const db = readDB();
+                const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
+                if (userIndex === -1) return null;
+
+                const limitQuota = (Number(db.users[userIndex].limitQuota) || 0) + amount;
+                if (limitQuota < 0) return null;
+
+                db.users[userIndex] = { ...db.users[userIndex], limitQuota };
+                writeDB(db);
+                return db.users[userIndex];
+            } catch (error) {
+                console.error('[JSONService] Error changing user quota:', error.message);
+                throw error;
             }
-
-            const db = readDB();
-            const userIndex = db.users.findIndex(user => user.telegramId === telegramId.toString());
-            if (userIndex === -1) return null;
-
-            const limitQuota = (Number(db.users[userIndex].limitQuota) || 0) + amount;
-            if (limitQuota < 0) return null;
-
-            db.users[userIndex] = { ...db.users[userIndex], limitQuota };
-            writeDB(db);
-            return db.users[userIndex];
-        } catch (error) {
-            console.error('[JSONService] Error changing user quota:', error.message);
-            throw error;
-        }
+        });
     }
 
     /**
@@ -256,21 +271,23 @@ class JSONUserService {
      * @returns {Promise<number>} The total count of deleted users.
      */
     async deleteUsers(telegramIds) {
-        try {
-            const db = readDB();
-            const idsToDelete = Array.isArray(telegramIds)
-                ? telegramIds.map(id => id.toString())
-                : [telegramIds.toString()];
+        return withLock(async () => {
+            try {
+                const db = readDB();
+                const idsToDelete = Array.isArray(telegramIds)
+                    ? telegramIds.map(id => id.toString())
+                    : [telegramIds.toString()];
 
-            const initialLength = db.users.length;
-            db.users = db.users.filter(user => !idsToDelete.includes(user.telegramId));
-            writeDB(db);
+                const initialLength = db.users.length;
+                db.users = db.users.filter(user => !idsToDelete.includes(user.telegramId));
+                writeDB(db);
 
-            return initialLength - db.users.length;
-        } catch (error) {
-            console.error('[JSONService] Error deleting users:', error.message);
-            throw error;
-        }
+                return initialLength - db.users.length;
+            } catch (error) {
+                console.error('[JSONService] Error deleting users:', error.message);
+                throw error;
+            }
+        });
     }
 
     /**

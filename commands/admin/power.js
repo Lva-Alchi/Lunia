@@ -1,4 +1,5 @@
 const t = require('../../src/utils/i18n');
+const { isAdminId } = require('../../src/utils/admin');
 
 module.exports = {
     name: ['stop', 'restart'],
@@ -6,12 +7,7 @@ module.exports = {
     adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
-        const adminIds = process.env.ADMIN_IDS.split(',');
-        const userId = ctx.from.id.toString();
-
-        if (!adminIds.includes(userId)) {
-            return ctx.reply();
-        }
+        if (!isAdminId(ctx.from.id)) return ctx.reply(t(ctx.dbLang, 'access_denied'));
 
         const text = ctx.message.text.toLowerCase();
 

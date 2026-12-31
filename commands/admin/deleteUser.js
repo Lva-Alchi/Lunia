@@ -1,5 +1,6 @@
 const userServices = require('../../src/database/services/userService.js');
 const t = require('../../src/utils/i18n.js');
+const { isAdminId } = require('../../src/utils/admin');
 
 module.exports = {
   name: 'delUser',
@@ -7,15 +8,12 @@ module.exports = {
   adminOnly: true,
   showInMenu: true,
   async execute(ctx) {
-    const adminIds = process.env.ADMIN_IDS.split(',');
-    const userId = ctx.from.id.toString();
-    if (!adminIds.includes(userId)) {
+    if (!isAdminId(ctx.from.id)) {
         return ctx.reply(t(ctx.dbLang, 'access_denied'));
     }
     
     const text = ctx.message.text;
     const args = text.split(/\s+/); 
-    const command = args[0].toLowerCase(); 
     const targetIds = args.slice(1);
     
     if (targetIds.length === 0) {

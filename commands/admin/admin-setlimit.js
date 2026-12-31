@@ -1,5 +1,6 @@
 const userService = require('../../src/database/services/userService.js');
 const t = require('../../src/utils/i18n.js');
+const { isAdminId } = require('../../src/utils/admin');
 
 module.exports = {
     name: 'setlimit',
@@ -7,8 +8,7 @@ module.exports = {
     adminOnly: true,
     showInMenu: true,
     async execute(ctx) {
-        const adminIds = process.env.ADMIN_IDS.split(',');
-        if (!adminIds.includes(ctx.from.id.toString())) return ctx.reply(t(ctx.dbLang, 'access_denied'));
+        if (!isAdminId(ctx.from.id)) return ctx.reply(t(ctx.dbLang, 'access_denied'));
 
         const args = ctx.message.text.split(' ');
         const targetId = args[1];

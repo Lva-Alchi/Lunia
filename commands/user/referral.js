@@ -8,7 +8,8 @@ module.exports = {
     showInMenu: true,
     async execute(ctx) {
         const userId = ctx.from.id;
-        const args = ctx.message.text.split(' ').slice(1);
+        // Guard: via tombol menu, context callback-only (ctx.message undefined)
+        const args = (ctx.message?.text || '').split(' ').slice(1);
         const subCommand = args[0]?.toLowerCase();
 
         const userData = await userService.getUser(userId);

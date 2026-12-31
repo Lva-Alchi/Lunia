@@ -5,6 +5,7 @@ const warnedEntries = new Set();
 // Cache: { userId: { timestamp, missingGroups } } — valid 5 menit
 const missingGroupsCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 menit
+const CACHE_MAX_ENTRIES = 1000;
 
 // Public group: @username or t.me link (normalized to @username)
 // Private group: numeric id starting with '-' (bot must be admin there)
@@ -51,18 +52,30 @@ async function getMissingGroups(ctx, userId) {
 
     const required = parseRequiredGroups();
     const missing = [];
+    let hadError = false;
     for (const group of required) {
         try {
             const member = await ctx.api.getChatMember(group.id, userId);
             if (!isMember(member)) missing.push(group);
         } catch (error) {
             console.warn(`[GroupCheck] Cannot check membership in ${group.id}: ${error.message}`);
+            hadError = true;
             missing.push(group);
         }
     }
 
-    // Simpan ke cache
-    missingGroupsCache.set(userId, { timestamp: Date.now(), missing });
+    // Jangan cache hasil error: satu gangguan API tidak boleh mengunci semua
+    // user lewat cache 5 menit. Hasil bersih disimpan dengan batas ukuran.
+    if (!hadError) {
+        if (missingGroupsCache.size >= CACHE_MAX_ENTRIES) {
+            const now = Date.now();
+            for (const [k, v] of missingGroupsCache) {
+                if (now - v.timestamp >= CACHE_TTL_MS) missingGroupsCache.delete(k);
+            }
+            if (missingGroupsCache.size >= CACHE_MAX_ENTRIES) missingGroupsCache.clear();
+        }
+        missingGroupsCache.set(userId, { timestamp: Date.now(), missing });
+    }
     return missing;
 }
 

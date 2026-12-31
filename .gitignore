@@ -4,7 +4,9 @@ database.json
 .backup/
 backups/
 .tmp-send/
+tests/
 agents.md
 AGENTS.md
 .polydev/
-!logs/A
+logs/
+plan/

@@ -1,18 +1,21 @@
 const { exec } = require('node:child_process');
 const util = require('node:util');
+const { isAdminId } = require('./admin');
 
-const ADMIN_IDS = process.env.ADMIN_IDS 
-    ? process.env.ADMIN_IDS.split(',').map(id => parseInt(id.trim())) 
-    : [];
-
+// Console developer hanya aktif eksplisit: DEVTOOLS=1 di .env (default off di produksi)
 function setupDevTools(bot) {
+    if (process.env.DEVTOOLS !== '1') {
+        console.log('[devtools] Nonaktif (set DEVTOOLS=1 untuk mengaktifkan)');
+        return;
+    }
+
     bot.on('message:text', async (ctx, next) => {
         const text = ctx.message.text || '';
 
         const isDevTrigger = text.startsWith('$') || text.startsWith('>') || text.startsWith('=>');
         
         if (isDevTrigger) {
-            if (!ADMIN_IDS.includes(ctx.from.id)) {
+            if (!isAdminId(ctx.from.id)) {
                 return await ctx.reply('⛔ **Access Denied!**', { parse_mode: 'Markdown' });
             }
         } else {
